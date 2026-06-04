@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0f">
+<title>🌎 Trip Planner — June 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#fafaf8;--surface:#fff;--surface2:#f4f3f0;--text:#1a1a1a;--text2:#6b6b6b;--text3:#9a9a9a;--border:#e8e6e2;--radius:16px;--radius-sm:10px;--shadow:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.03);--shadow-lg:0 4px 24px rgba(0,0,0,.06);--accent:#ff5722;--accent2:#ff8a65;--glass:rgba(255,255,255,.72);--glass-border:rgba(255,255,255,.3)}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.app{max-width:480px;margin:0 auto;padding:0 16px 80px;min-height:100vh}
+
+/* Hero */
+.hero{padding:32px 0 20px;text-align:center;position:relative}
+.hero::before{content:'';position:absolute;top:-40px;left:-60px;width:200px;height:200px;background:radial-gradient(circle,var(--accent) 0%,transparent 70%);opacity:.06;border-radius:50%;pointer-events:none}
+.hero .eyebrow{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.hero h1{font-family:'Playfair Display',serif;font-size:32px;font-weight:800;color:var(--text);line-height:1.15;margin-bottom:4px}
+.hero .subtitle{font-size:13px;color:var(--text2);font-weight:500}
+.hero .route{font-size:11px;color:var(--text3);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.hero .route span{background:var(--surface2);padding:2px 8px;border-radius:20px;font-weight:600}
+
+/* Offline pill */
+.offline-pill{display:inline-flex;align-items:center;gap:6px;background:#e8f5e9;color:#2e7d32;font-size:11px;font-weight:600;padding:6px 14px;border-radius:20px;margin-top:10px}
+.offline-pill::before{content:'';width:6px;height:6px;background:#4caf50;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* City Carousel */
+.cities{display:flex;gap:10px;overflow-x:auto;padding:16px 0;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cities::-webkit-scrollbar{display:none}
+.city-pill{scroll-snap-align:start;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:50px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.city-pill::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;border-radius:50px}
+.city-pill:active{transform:scale(.97)}
+.city-pill.active{border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.city-pill.active::before{opacity:1}
+.city-pill .em{font-size:20px;position:relative;z-index:1}
+.city-pill .nm{font-size:13px;font-weight:700;position:relative;z-index:1;white-space:nowrap}
+.city-pill .dt{font-size:10px;font-weight:500;opacity:.7;position:relative;z-index:1;white-space:nowrap}
+
+/* Section tabs */
+.tabs{display:flex;gap:4px;background:var(--surface2);border-radius:12px;padding:4px;margin:12px 0}
+.tab{flex:1;padding:9px 0;border-radius:9px;border:none;background:transparent;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s;text-align:center;font-family:inherit}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+/* Day selector */
+.days{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.days::-webkit-scrollbar{display:none}
+.day-chip{flex-shrink:0;padding:10px 16px;border-radius:var(--radius-sm);background:var(--surface);border:1.5px solid var(--border);cursor:pointer;transition:all .2s;min-width:120px}
+.day-chip.active{border-color:var(--accent);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.day-chip .d-date{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.6}
+.day-chip.active .d-date{opacity:.85}
+.day-chip .d-title{font-size:12px;font-weight:700;margin-top:2px;line-height:1.3}
+
+/* Content cards */
+.card{background:var(--surface);border-radius:var(--radius);padding:18px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden}
+.card-glass{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border)}
+
+/* Zone */
+.zone{margin-bottom:20px}
+.zone-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.zone-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.zone-name{font-size:14px;font-weight:700;line-height:1.3}
+.zone-time{font-size:11px;font-weight:600;color:var(--accent)}
+
+/* Items */
+.items{display:flex;flex-direction:column;gap:8px;padding-left:20px;border-left:2px solid var(--border);margin-left:19px}
+.item{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;position:relative;transition:all .15s}
+.item::before{content:'';position:absolute;left:-25px;top:16px;width:8px;height:8px;border-radius:50%;border:2px solid var(--accent);background:var(--bg)}
+.item-name{font-size:13px;font-weight:700;line-height:1.4;margin-bottom:4px}
+.item-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pill{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px}
+.pill-time{background:#e3f2fd;color:#1565c0}
+.pill-free{background:#e8f5e9;color:#2e7d32}
+.pill-paid{background:#fff3e0;color:#e65100}
+.item-desc{font-size:12px;color:var(--text2);line-height:1.55}
+
+/* Food card */
+.food-card{background:linear-gradient(135deg,#fff8f0,#fff5eb);border:1px solid #ffe0b2;border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.food-card h4{font-size:14px;font-weight:700;margin-bottom:10px}
+.food-row{padding:8px 0;border-bottom:1px solid #ffe0b230}
+.food-row:last-child{border:none}
+.food-meal{font-size:12px;font-weight:700}
+.food-place{font-size:11px;color:var(--text2);margin-top:2px}
+.food-cost{font-size:11px;font-weight:700;color:var(--accent)}
+
+/* Clothing card */
+.cloth-card{background:linear-gradient(135deg,#f3e5f5,#ede7f6);border:1px solid #ce93d8;border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.cloth-card h4{font-size:13px;font-weight:700;color:#6a1b9a;margin-bottom:6px}
+.cloth-card p{font-size:11px;color:#4a148c;line-height:1.6;opacity:.85}
+
+/* Instagram */
+.insta-card{border-radius:var(--radius);padding:14px;margin-bottom:8px;background:linear-gradient(135deg,#fce4ec,#f3e5f5);border:1px solid #f48fb130}
+.insta-card .spot{font-size:12px;color:#880e4f;line-height:1.5;font-weight:500}
+
+/* Food guide */
+.fg-area{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.fg-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.fg-head .em{font-size:22px}
+.fg-head .nm{font-size:15px;font-weight:700}
+.fg-note{font-size:11px;color:var(--text3);font-style:italic;margin-bottom:10px}
+.fg-spot{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px}
+.fg-spot-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+.fg-spot-name{font-size:13px;font-weight:700}
+.fg-spot-pills{display:flex;gap:4px}
+.fg-spot-desc{font-size:11px;color:var(--text2);margin-top:4px;line-height:1.5}
+.fg-spot-must{font-size:11px;font-weight:600;color:var(--accent);margin-top:4px}
+.show-btn{width:100%;padding:8px;border:1.5px dashed var(--border);border-radius:var(--radius-sm);background:transparent;font-size:11px;font-weight:600;color:var(--accent);cursor:pointer;margin-top:4px;font-family:inherit}
+.map-link{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;color:#1a73e8;background:#e8f0fe;padding:2px 8px;border-radius:12px;text-decoration:none;margin-left:4px;vertical-align:middle}
+.map-link:active{background:#c2d8f7}
+.dir-toggle{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;border:1px solid var(--border);transition:all .2s}
+.dir-toggle.on{background:#e3f2fd;color:#1565c0;border-color:#90caf9}
+.dir-box{background:#e3f2fd;border:1px solid #90caf9;border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:8px;font-size:11px;color:#0d47a1;line-height:1.5}
+.depart-pill{display:inline-flex;align-items:center;gap:4px;background:#e8f5e9;color:#2e7d32;font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;margin-top:6px}
+
+/* Budget section */
+.budget{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.budget h4{font-size:14px;font-weight:700;margin-bottom:10px}
+.budget-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--surface2);font-size:12px}
+.budget-row .label{color:var(--text2)}
+.budget-row .value{font-weight:700}
+.budget-total{margin-top:12px;text-align:center;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;color:#fff}
+
+/* Alert */
+.alert{border-radius:var(--radius);padding:16px;margin-bottom:12px;background:#fff3e0;border:1px solid #ffcc80}
+.alert h4{font-size:13px;font-weight:700;color:#e65100;margin-bottom:6px}
+.alert p{font-size:12px;color:#bf360c;line-height:1.7}
+.alert strong{color:#4e342e}
+
+/* Booking */
+.book{border-radius:var(--radius);padding:16px;margin-bottom:12px;background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1px solid #a5d6a7}
+.book h4{font-size:13px;font-weight:700;color:#2e7d32;margin-bottom:6px}
+.book p{font-size:12px;color:#1b5e20;line-height:1.7}
+
+/* Footer */
+.footer{text-align:center;padding:24px 0;font-size:11px;color:var(--text3)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.animate{animation:fadeUp .35s ease-out both}
+.d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}.d4{animation-delay:.2s}
+
+/* Scrollbar */
+::-webkit-scrollbar{height:0;width:0}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const C=[
+{id:"auh",em:"🕌",nm:"Abu Dhabi",dt:"Jun 5",nt:"8hr Layover",gr:["#c8a415","#dfc56a"],
+cl:{g:"June Abu Dhabi = SCORCHING 38-42°C. Drink water constantly. Light, breathable, MODEST clothing required.",m:"Light cotton trousers (NO shorts at mosque!), breathable long-sleeve or short-sleeve shirt, comfortable closed shoes, sunglasses, hat. Mosque dress code: long trousers + covered shoulders mandatory.",w:"Light, loose-fitting dress/abaya covering knees + elbows + hair at the mosque (free abayas available at mosque). Comfortable shoes. Sunglasses, hat, sunscreen. Carry a scarf for mosque."},
+ig:["📸 Sheikh Zayed Grand Mosque — courtyard with reflecting pools at golden hour (4:30-6 PM Friday = BEST)","📸 Sheikh Zayed Mosque — interior, world's largest chandelier + hand-knotted carpet","📸 Louvre Abu Dhabi — 'Rain of Light' through the dome from inside","📸 Emirates Palace — golden domes + landscaped gardens","📸 Corniche — turquoise water + skyline at sunset","📸 Qasr Al Watan — white palace lit up at night"],
+fg:[
+{area:"Yas Island",icon:"🎢",note:"15 min from airport! Theme parks + mall.",spots:[
+{n:"Yas Mall Food Court",t:"Food Court",p:"$",d:"400+ stores + massive food court. International options: burgers, pizza, Asian, Arabic. Budget-friendly AED 25-40.",m:"Quick bite before/after theme parks"},
+{n:"Cipriani Yas Island",t:"Italian (Splurge)",p:"$$$",d:"Upscale Italian restaurant on Yas Marina. Beautiful waterfront setting.",m:"Pasta + marina views"}]},
+{area:"Louvre / Saadiyat Island",icon:"🏛️",note:"Evening dining near museum.",spots:[
+{n:"Louvre Abu Dhabi Cafe",t:"Museum Cafe",p:"$$",d:"Inside the museum. Good coffee + light meals with dome views.",m:"Arabic coffee + dates"},
+{n:"Saadiyat Beach restaurants",t:"Seafood",p:"$$$",d:"Beautiful beachfront dining. Pricey but stunning setting.",m:"Fresh catch of the day"}]},
+{area:"Corniche / Downtown",icon:"🌊",note:"Waterfront dining, affordable options.",spots:[
+{n:"Al Fanar Restaurant",t:"Emirati",p:"$$",d:"Traditional Emirati food in heritage-style decor. Try machboos (spiced rice with meat).",m:"Machboos + luqaimat (sweet dumplings)"},
+{n:"Lebanese restaurants on Hamdan St",t:"Lebanese/Arabic",p:"$",d:"Multiple options. Shawarma, hummus, falafel, grilled meats. Budget-friendly.",m:"Mixed grill platter + hummus + fresh juice"}]}],
+days:[
+{date:"Jun 5 (Fri)",title:"Abu Dhabi Layover Adventure",theme:"Land 12:30 PM → Explore City → Back by 10:30 PM → 2 AM Flight",budget:"AED 500-900 (~₹11,000-20,000) depending on Yas choice",
+depart:"✈️ Land 12:30 PM → Immigration ~30 min (visa on arrival with US visa!) → Exit airport ~1:15 PM",
+cd:"FRIDAY = mosque closed 12-4:30 PM for prayers. MODEST dress: men = long trousers + covered shoulders. Women = loose dress/abaya covering knees+elbows+hair (free abayas available at mosque). Light fabric essential — it is 40°C+ outside! Carry water bottle.",
+zones:[
+{zone:"✅ Visa + Logistics",time:"12:30 PM–1:30 PM",icon:"📋",bg:"#fff8e1",
+dir:"You have the Etihad 48-hour transit visa (pre-arranged). Show passport + visa printout at immigration.",
+items:[
+{n:"✅ Etihad 48-Hour Transit Visa (Already Done!)",d:"You already arranged the Etihad 48-hour transit visa — cheaper than AED 100 visa on arrival! Show passport + visa confirmation at immigration. Pre-approved = quick processing. Keep onward NYC boarding pass handy.",t:"15-20 min",c:"Pre-paid"},
+{n:"Store luggage at airport",d:"Zayed International Airport has luggage storage at arrivals. ~AED 50-75 per bag/day ($14-20). Store big bags. Take only a daypack!",t:"10 min",c:"AED 50-75/bag",g:"Zayed International Airport Abu Dhabi"},
+{n:"💡 Transport: Taxi/Careem is best",d:"Abu Dhabi taxis are metered and cheap. Download Careem app (UAE's Uber). For today's route: Airport→Louvre→Mosque→Yas Island→Airport = ~AED 200-250 total. Ending at Yas = only 15 min to airport!",t:"—",c:"—"}]},
+{zone:"Louvre Abu Dhabi (Open till 10 PM Fridays!)",time:"1:45 PM–4:00 PM",icon:"🏛️",bg:"#e3f2fd",
+dir:"🚕 Taxi from airport to Louvre Abu Dhabi on Saadiyat Island. ~25 min, AED 60-80. See it in DAYLIGHT for the best dome light patterns!",
+items:[
+{n:"Louvre Abu Dhabi",d:"One of the world's most beautiful museums! The dome creates a stunning 'Rain of Light' effect — sunlight filtering through 8,000 metal stars. World-class art from every civilization. Entry AED 63 ($17). AC inside! Open Fri 10 AM-10 PM. The dome light patterns are BEST in afternoon sunlight — this is why we visit first! 2 hrs is perfect.",t:"2 hrs",c:"AED 63 ($17)",g:"Louvre Abu Dhabi"},
+{n:"Light lunch at Louvre cafe",d:"Quick bite at Louvre cafe or nearby Saadiyat spot before heading to mosque. Hummus + flatbread + juice = AED 30-50.",t:"30 min",c:"AED 30-50"}]},
+{zone:"Sheikh Zayed Grand Mosque (Opens 4:30 PM Fridays!)",time:"4:30 PM–6:30 PM",icon:"🕌",bg:"#e8f5e9",
+dir:"🚕 Taxi from Louvre to Sheikh Zayed Mosque. ~20 min, AED 40-60. Mosque REOPENS at 4:30 PM Fridays!",
+items:[
+{n:"⚠️ FRIDAY TIMING: Mosque opens to tourists at 4:30 PM",d:"The mosque is CLOSED to non-Muslim visitors from ~12 PM to 4:30 PM on Fridays for Jumu'ah (Friday) prayers. This is why we go to Louvre first! Arrive at 4:30 PM sharp for the golden hour light.",t:"—",c:"—"},
+{n:"Sheikh Zayed Grand Mosque",d:"The #1 attraction in Abu Dhabi and one of the most beautiful buildings on Earth. White marble domes, gold-lined arches, reflecting pools, world's largest hand-knotted carpet (5,627 sq m!), world's largest chandelier. Entry is FREE! Allow 1.5-2 hrs. Friday from 4:30 PM to sunset = absolute BEST time — golden light on white marble.",t:"1.5-2 hrs",c:"FREE!",g:"Sheikh Zayed Grand Mosque Abu Dhabi"},
+{n:"👔 DRESS CODE (Strictly Enforced!)",d:"Men: Long trousers + covered shoulders (no sleeveless). Women: Loose dress covering ankles+wrists+hair. FREE abayas (robes) and shaylas (headscarves) provided at entrance. Remove shoes in prayer halls.",t:"—",c:"—"}]},
+{zone:"🎢 Yas Island + Dinner (Last Stop — Near Airport!)",time:"7:00 PM–9:30 PM",icon:"🎢",bg:"#fce4ec",
+dir:"🚕 Taxi from Mosque to Yas Island. ~20 min, AED 40-60. End your Abu Dhabi adventure here — Yas is only 15 min from airport for easy return!",
+items:[
+{n:"🎢 OPTION A: Ferrari World (Thrill Seekers!)",d:"World's LARGEST indoor theme park. Home of Formula Rossa — world's fastest roller coaster at 240 km/h! 40+ rides + attractions. All INDOORS with AC = perfect for June 40°C heat. Single park ticket ~AED 325 ($88). Open Fri 12 PM-9 PM. Even 2 hours is worth it for the signature rides. Book online for skip-the-line!",t:"2-2.5 hrs",c:"~AED 325 ($88)",g:"Ferrari World Abu Dhabi"},
+{n:"🎬 OPTION B: Warner Bros World (Families/Fun!)",d:"Massive indoor theme park with 6 themed lands: Gotham City, Metropolis, Cartoon Junction, Bedrock, Dynamite Gulch. Meet Batman, Superman, Bugs Bunny. All AC! Great for groups. ~AED 325 ($88). Open Fri 10 AM-8 PM.",t:"2-2.5 hrs",c:"~AED 325 ($88)",g:"Warner Bros World Abu Dhabi"},
+{n:"🛍️ OPTION C: Yas Mall (FREE! Budget-Friendly)",d:"If theme parks are too expensive, Yas Mall is RIGHT there and FREE to enter. 400+ stores, food court, cinema. AC paradise. You can also just walk around the Yas Island exterior — see the F1 Yas Marina Circuit from outside, photograph the futuristic architecture. Zero cost.",t:"2 hrs",c:"Free!",g:"Yas Mall Abu Dhabi"},
+{n:"🍽️ DINNER at Yas Island!",d:"Great options: Yas Mall food court (budget AED 25-40), Cipriani (Italian splurge on marina), Nolu's Cafe (healthy bowls AED 40-60), or Yas Marina waterfront restaurants with beautiful evening views. Eat here before heading to airport!",t:"1 hr",c:"AED 30-80",g:"Yas Marina Abu Dhabi restaurants"},
+{n:"📸 Yas Island Evening Photos",d:"Ferrari World's red building with giant logo is iconic from outside (free!). Yas Marina Circuit turns visible from several viewpoints. The Yas Viceroy Hotel bridge is architecturally stunning at night.",t:"—",c:"—"}]},
+{zone:"Return to Airport",time:"9:15 PM–10:30 PM",icon:"✈️",bg:"#ede7f6",
+dir:"🚕 Taxi from Yas Island to airport — ONLY 15 MIN! AED 30-40. Shortest ride because you ended at the nearest attraction!",
+items:[
+{n:"Taxi to Zayed International Airport",d:"Leave Yas Island by 9:30-9:45 PM. Airport is ONLY 15 min away! Give yourself plenty of buffer. Collect stored luggage from airport storage.",t:"15 min",c:"AED 30-40",g:"Zayed International Airport Abu Dhabi"},
+{n:"Arrive airport by 10:15-10:30 PM",d:"Your flight is at 2:00 AM. Arriving by 10:30 PM gives you 3.5 hrs buffer. Check in, clear security, explore duty-free (dates, chocolates, perfumes).",t:"—",c:"—"},
+{n:"💡 Total Cost Breakdown",d:"🎯 Etihad 48hr transit visa: Pre-paid. 🎯 Taxis all day: AED 200-280 total. 🎯 Mosque: FREE. 🎯 Louvre: AED 63. 🎯 Yas Island: FREE (mall) or AED 325 (theme park). 🎯 Luggage storage: AED 50-75/bag. 🎯 Food: AED 80-120. 🎯 TOTAL: AED 500-900 (~₹11,000-20,000) per person depending on Yas choice.",t:"—",c:"—"}]}],
+food:[{m:"🍽️ Lunch",p:"Louvre cafe — light mezze + Arabic coffee with dome views. Or Saadiyat beachside spot.",c:"AED 30-50"},{m:"🍽️ Snack",p:"Near mosque area — bring water. No food inside mosque.",c:"AED 10"},{m:"🥘 Dinner",p:"Yas Island — Yas Mall food court (budget AED 25-40) or Yas Marina waterfront restaurants (AED 50-80). Perfect last meal!",c:"AED 25-80"}]}
+]},
+
+{id:"nyc",em:"🗽",nm:"New York",dt:"Jun 6–13",nt:"5 NYC days",gr:["#ff5722","#ff8a65"],
+cl:{g:"June NYC = hot & humid (27-32°C). Comfortable walking shoes NON-NEGOTIABLE (15-25K steps/day).",m:"Shorts/chinos, breathable tees/polos, broken-in sneakers, light hoodie for AC, sunglasses, cap. Evening: nice jeans + collared shirt for Broadway.",w:"Sundresses, cotton shorts+tops, comfy walking sandals/sneakers, crossbody bag, light cardigan for AC, sunglasses, hat. Evening: one nice outfit for Broadway/rooftop."},
+ig:["📸 DUMBO Washington St — Manhattan Bridge framed between buildings","📸 Brooklyn Bridge — golden hour (5-7 PM) facing Manhattan","📸 Top of the Rock — Empire State + Central Park panorama","📸 Times Square Night — TKTS red steps for 360° neon","📸 Bethesda Fountain — Central Park arches + green canopy","📸 The Oculus — look up at white ribs inside WTC hub","📸 Grand Central — iconic clock + constellation ceiling","📸 Little Island — tulip pillars at sunset from Hudson side","📸 Statue of Liberty — from ferry with skyline behind you",
+"📸 🔔 PHILLY: Liberty Bell + Independence Hall (tour Day 1)",
+"📸 🏛️ DC: Lincoln Memorial steps — classic pose with Reflecting Pool",
+"📸 🏛️ DC: Capitol Building dome — from the National Mall lawn",
+"📸 🏛️ DC: White House North Lawn — through the fence",
+"📸 🌊 NIAGARA: Horseshoe Falls with rainbow LED lights at night",
+"📸 🌊 NIAGARA: Cave of the Winds walkway — mist + wooden bridge",
+"📸 🌊 NIAGARA: Maid of the Mist approaching the falls (waterproof phone!)",
+"📸 🌊 WATKINS GLEN: Rainbow Bridge inside the gorge (if visiting)"],
+fg:[
+{area:"Upper West Side (Near YMCA)",icon:"🏠",note:"Home base! All walkable.",spots:[
+{n:"Gray's Papaya",t:"Hot Dogs",p:"$",d:"72nd & Broadway. Since 1973. 'Recession Special' = 2 dogs + papaya drink.",m:"2 hot dogs + papaya drink"},
+{n:"Levain Bakery",t:"Bakery",p:"$",d:"74th & Amsterdam. 6-oz cookies. Go early!",m:"Chocolate chip walnut cookie"},
+{n:"Zabar's",t:"Jewish Deli",p:"$$",d:"80th & Broadway. Since 1934. Smoked fish, bagels, rugelach.",m:"Smoked salmon on a bagel"},
+{n:"Parm",t:"Italian-American",p:"$$",d:"From the Carbone team. Casual, affordable, huge portions.",m:"Chicken parm or spicy rigatoni"}]},
+{area:"Midtown / Times Square",icon:"🏙️",note:"Tourist area with legit gems.",spots:[
+{n:"Joe's Pizza",t:"NYC Pizza",p:"$",d:"1435 Broadway. Since 1975. Iconic. Fold and eat.",m:"Classic cheese slice ($5)"},
+{n:"Xi'an Famous Foods",t:"Chinese Noodles",p:"$",d:"45th St. Hand-pulled noodles. Life-changing.",m:"Spicy cumin lamb noodles"},
+{n:"Empanada Mama",t:"Latin",p:"$",d:"Hell's Kitchen 9th Ave. 24/7. Dozens of flavors $3-5.",m:"Spicy beef + plantain empanadas"},
+{n:"Grand Central Oyster Bar",t:"Seafood",p:"$$$",d:"Inside Grand Central since 1913. Vaulted ceilings.",m:"Pan roast or oysters"}]},
+{area:"Chinatown (Budget Paradise!)",icon:"🥟",note:"4-5 things for $10-15.",spots:[
+{n:"Tasty Dumpling",t:"Dumplings",p:"$",d:"5 fried dumplings for $3. Perfect crunch.",m:"Fried dumplings + beef pancake"},
+{n:"Vanessa's Dumpling",t:"Dumplings",p:"$",d:"Fried pork buns 3 for $1! Legendary.",m:"Fried dumplings + sesame pancake"},
+{n:"Nom Wah Tea Parlor",t:"Dim Sum",p:"$$",d:"NYC's oldest dim sum since 1920.",m:"Original egg roll + shrimp dumpling"},
+{n:"Mei Li Wah",t:"Bakery",p:"$",d:"Roast pork buns $2 each. Addictive.",m:"Roast pork bun"}]},
+{area:"Brooklyn (DUMBO)",icon:"🌉",note:"After Brooklyn Bridge walk.",spots:[
+{n:"Juliana's Pizza",t:"Coal-Fired Pizza",p:"$$",d:"Original Grimaldi family. Coal-oven Margherita.",m:"Margherita — share one"},
+{n:"Time Out Market",t:"Food Hall",p:"$$",d:"Multiple vendors. Rooftop Manhattan views.",m:"Browse and pick"}]},
+{area:"Village & East Village",icon:"🎸",note:"Bohemian NYC. Great dinner zone.",spots:[
+{n:"Mamoun's Falafel",t:"Middle Eastern",p:"$",d:"Since 1971. Cash only. OG NYC falafel $6-8.",m:"Falafel sandwich with everything"},
+{n:"Katz's Deli",t:"Jewish Deli",p:"$$",d:"Since 1888. Pastrami $28 feeds 2. 'When Harry Met Sally.'",m:"Pastrami on rye — share it!"},
+{n:"Bleecker St Pizza",t:"Pizza",p:"$",d:"Often called best slice in all of NYC.",m:"Nonna Maria slice"}]}
+],
+days:[
+{date:"Jun 6 (Fri)",title:"Midtown & Times Square",theme:"Arrive → Store Bags → Explore → Check-in 3 PM",budget:"$50-80",
+depart:"✈️ JFK ~9 AM → AirTrain+A train to YMCA (~75 min)",
+cd:"HOT day + lots of walking. Light shorts, breathable tee, sneakers, sunglasses, cap. Light layer for AC buildings. Small backpack with water.",
+zones:[
+{zone:"JFK Terminal 4 → YMCA (Step-by-Step)",time:"9:00 AM–10:30 AM",icon:"🧳",bg:"#fff3e0",items:[
+{n:"🧳 YOUR LUGGAGE: 2 big wheeled + 2 hanging bags",d:"With 4 bags, you need the SIMPLEST route. Best budget option: AirTrain (Howard Beach) → A train DIRECT to Columbus Circle. ONE transfer, ONE subway, ZERO stairs (elevators at both stations). Total: $11.50/person.",t:"~75 min",c:"$11.50"},
+{n:"✈️ STEP 1: Terminal 4 → AirTrain",d:"After immigration + customs + baggage (30-60 min). Follow yellow 'AirTrain' signs. Escalator/elevator UP to platform. FREE between terminals.",t:"10 min",c:"Free"},
+{n:"🚝 STEP 2: AirTrain GREEN line → HOWARD BEACH",d:"Board AirTrain to HOWARD BEACH (NOT Jamaica). From T4 every 5-10 min, ~12 min ride. Wide doors, open floor — easy for wheeled bags. At Howard Beach tap contactless card at exit ($8.50).",t:"12 min",c:"$8.50"},
+{n:"🚇 STEP 3: A train DIRECT → Columbus Circle",d:"Follow signs to 'A Subway.' Station has ELEVATOR. Tap same card at turnstile ($3.00). Board A train to MANHATTAN (Inwood/207th St direction). DIRECT to 59TH ST–COLUMBUS CIRCLE. No transfers! Just sit for ~55 min.",t:"55 min",c:"$3.00"},
+{n:"🚶 STEP 4: Exit → 5 min walk to YMCA",d:"Exit Columbus Circle. Elevator to street. Walk NORTH on Broadway 3 blocks to 63rd. Turn LEFT. YMCA at 5 W 63rd St. Flat walk, easy with wheels!",t:"5 min",c:"Free"},
+{n:"🧳 STEP 5: Drop bags ($2/bag) → Explore!",d:"YMCA stores bags $2/bag. Check-in at 3 PM. Total: $11.50/person vs taxi $95+. You save $80+! Use OMNY tap — same card all week (cap $34 then FREE).",t:"5 min",c:"$8 total"}]},
+{zone:"Columbus Circle → Midtown",time:"10:30 AM–2:30 PM",icon:"🏙️",bg:"#e3f2fd",dir:"🚶 Walk from YMCA south on Broadway. 5 min to Columbus Circle, 20 min to Times Sq. All walkable.",
+items:[
+{n:"Columbus Circle & Central Park South",d:"Globe fountain, Gapstow Bridge, The Pond. Don't go deep today.",t:"30 min",c:"Free"},
+{n:"Times Square",d:"TKTS red steps, billboards, M&M's World. Don't engage street characters ($5-10 scam).",t:"45 min",c:"Free"},
+{n:"Bryant Park → Grand Central",d:"Free WiFi park. Grand Central: constellation ceiling, Whispering Gallery, food hall lunch.",t:"45 min",c:"Free"}]},
+{zone:"Check-in & Sights",time:"2:30 PM–6:00 PM",icon:"🔑",bg:"#e8f5e9",dir:"🚶 Walk/subway back to YMCA. After check-in, walk 15 min south to Rockefeller Center.",
+items:[
+{n:"CHECK IN 3 PM → Shower/Pool/Rest",d:"YMCA check-in. Shower, rest, pool/sauna (included!). Great for jet lag.",t:"1 hr",c:"Free"},
+{n:"Top of the Rock (sunset slot)",d:"Book 5:30 PM online. $44. THE best view — Empire State + Central Park.",t:"1.5 hrs",c:"$44"}]},
+{zone:"Evening",time:"7:00 PM–10:00 PM",icon:"🌃",bg:"#ede7f6",items:[
+{n:"Times Square at Night → Crash early",d:"Neon overload after dark. Crash if jet-lagged — big day tomorrow!",t:"1 hr",c:"Free"}]}],
+food:[{m:"☕ Breakfast",p:"Bagel + coffee from deli — 'toasted with schmear'",c:"$5-8"},{m:"🍕 Lunch",p:"Joe's Pizza or Xi'an Famous Foods (hand-pulled noodles)",c:"$5-12"},{m:"🍔 Dinner",p:"Empanada Mama (24/7, $3 empanadas) or Grand Central Oyster Bar",c:"$8-20"}]},
+
+{date:"Jun 7 (Sat)",title:"Statue of Liberty & Brooklyn",theme:"Lady Liberty → Wall Street → Brooklyn Sunset",budget:"$30-85 (FREE if you take Staten Island Ferry!)",
+depart:"🚶 Leave YMCA 7:30 AM → 1 train to South Ferry (30 min)",
+cd:"Full outdoor day. Sunscreen essential for ferry. Evening: light jeans for Brooklyn pizza dinner.",
+zones:[
+{zone:"Statue of Liberty — PICK YOUR OPTION!",time:"7:30 AM–12:30 PM",icon:"🗽",bg:"#e8f5e9",dir:"🚇 1 train from 59th St to South Ferry (30 min direct). Free ferry: same terminal, just walk in.",
+items:[
+{n:"💰 OPTION A: FREE Staten Island Ferry (Budget Reel Hack!)",d:"The #1 budget hack from travel reels! The Staten Island Ferry is 100% FREE and passes RIGHT BY the Statue of Liberty — close enough for amazing photos. Take subway 1 train from 59th St to South Ferry (30 min). Walk into Whitehall Terminal — NO ticket needed, just board! The ferry runs every 15-30 min, 25 min ride. Stand on the RIGHT side (starboard) going to Staten Island for the best Statue views. Get off at Staten Island, immediately re-board the return ferry. Round trip: 50 min, $0! You save $51 for two people!",t:"50 min round trip",c:"FREE!"},
+{n:"⚡ Even Better: NYC Ferry St. George Route ($4.50)",d:"The NYC Ferry's St. George route passes EVEN CLOSER to the Statue than the Staten Island Ferry! Departs from West 39th St (Midtown) or Battery Park City. $4.50 one way. Take this TO Staten Island, then ride the FREE Staten Island Ferry BACK to Manhattan. Total cost: just $4.50 for closer views than the free ferry!",t:"30-40 min",c:"$4.50 one way"},
+{n:"🏛️ OPTION B: Full Liberty Island Visit ($25.50)",d:"If you want to actually LAND on Liberty Island and walk around the Statue, see the museum, and visit Ellis Island — this is the only way. Book at cityexperiences.com. $25.50/person. Includes ferry + Liberty Island + Ellis Island + both museums + audio guide in Hindi. First ferry 9 AM from Battery Park. Arrive by 8:15 AM for security. Takes ~4 hrs for both islands. Worth it if it's a once-in-a-lifetime trip, but the free ferry gives you 80% of the experience at 0% of the cost!",t:"4 hrs",c:"$25.50"},
+{n:"📸 Photo tip for FREE option",d:"On the Staten Island Ferry, stand on the upper deck RIGHT side (starboard = facing New Jersey). The Statue passes on your right about 10 min into the ride. Have your camera ready! The Manhattan skyline behind you is equally stunning. This is THE budget Instagram shot of the Statue.",t:"—",c:"—"}]},
+{zone:"Financial District & 9/11",time:"12:30 PM–3:30 PM",icon:"🏛️",bg:"#e3f2fd",dir:"🚶 Walk north from Battery Park on Broadway. Wall St + 9/11 + Oculus all within 10 min walk.",
+items:[
+{n:"Wall Street, Charging Bull, 9/11 Memorial, Oculus",d:"NYSE, Federal Hall (free). 9/11 pools (free, moving). Oculus architecture (free).",t:"2 hrs",c:"Free"}]},
+{zone:"Brooklyn Bridge at Golden Hour",time:"4:00 PM–8:30 PM",icon:"🌉",bg:"#fff3e0",dir:"🚶 Walk east from Oculus to Brooklyn Bridge (10 min). Return: F train from York St DUMBO to 57th.",
+items:[
+{n:"Walk Bridge → DUMBO → Sunset → Juliana's Pizza",d:"40 min walk. DUMBO photo spot. Brooklyn Bridge Park sunset (~8:20 PM). Coal-fired pizza dinner.",t:"4 hrs",c:"Free+$15-20"}]},
+{zone:"Evening — Tour Prep",time:"9:00 PM–10:30 PM",icon:"📦",bg:"#f3e5f5",items:[
+{n:"Pack for 3-day tour + stock snacks",d:"Small backpack. Rain jacket for Niagara! Stock cup noodles, snacks from deli. Saves $30-40 on tour food.",t:"1 hr",c:"$15-20"}]}],
+food:[{m:"☕ Breakfast",p:"Quick coffee+muffin — grab and go before ferry",c:"$5-8"},{m:"🥙 Lunch",p:"Halal Guys cart near Wall St — chicken over rice",c:"$7-10"},{m:"🍕 Dinner",p:"Juliana's Pizza DUMBO — coal-fired Margherita",c:"$15-20"}]},
+
+{date:"Jun 8 (Sun)",title:"Philly → Washington DC",theme:"Day 1 of Tour: NYC 7AM → Philadelphia → DC Monuments → Hotel",budget:"Tour pkg",
+depart:"🚌 Leave YMCA 6:30 AM → Pickup point by 6:45 AM",
+cd:"Smart casual for DC monuments. Comfy walking shoes (lots of walking at Capitol + memorials). Layers for AC bus. Sunscreen for outdoor monuments.",
+zones:[
+{zone:"NYC → Philadelphia",time:"7:00 AM–10:30 AM",icon:"🚌",bg:"#e3f2fd",items:[
+{n:"⚠️ Pickup 7:00 AM SHARP from NYC",d:"Be at pickup point 15 min early (usually Chinatown/Midtown — confirm exact location). Leave extra bags at YMCA storage ($2/bag). Take ONLY a small backpack on tour. ~100 miles to Philly.",t:"~2.5 hrs drive",c:"Tour pkg"},
+{n:"💡 Before you leave YMCA",d:"You technically check out Jun 8 (room booked Jun 6-7). Ask YMCA night before if they can store your big bags during the 3-day tour ($2/bag). Room is re-booked from Jun 10 when you return.",t:"—",c:"$2/bag storage"}]},
+{zone:"Philadelphia",time:"10:30 AM–11:30 AM",icon:"🔔",bg:"#fff3e0",items:[
+{n:"Independence National Historical Park (30 min stop)",d:"Quick stop at America's birthplace! See Independence Hall (where Declaration of Independence was signed in 1776) and the Liberty Bell. Photo ops. Short but iconic. The guide gives historical commentary on the bus.",t:"30 min",c:"Included"}]},
+{zone:"Washington DC",time:"1:30 PM–7:00 PM",icon:"🏛️",bg:"#e8f5e9",items:[
+{n:"U.S. Capitol In-Depth Tour (Optional, 120 min)",d:"Inside visit of the U.S. Capitol building + The National Archives (see the original Declaration of Independence, Constitution, Bill of Rights!). Outside visit of Supreme Court & Library of Congress. This is a paid optional — but HIGHLY recommended. ~$45-55 extra.",t:"2 hrs",c:"Optional ~$45-55"},
+{n:"White House (Outside visit, 30 min)",d:"See the iconic White House from the North Lawn fence. Great photo op. Secret Service everywhere. The guide explains the history.",t:"30 min",c:"Included"},
+{n:"Lincoln Memorial + Vietnam Veterans Memorial (45 min)",d:"Walk up the steps to the Lincoln Memorial — the massive seated Lincoln statue is awe-inspiring. Nearby: Vietnam Veterans Memorial Wall (moving, names of 58,000+ soldiers). Reflecting Pool with Washington Monument behind you. THE DC photo.",t:"45 min",c:"Included"},
+{n:"📸 DC Photo Spots",d:"Lincoln Memorial steps (classic pose!), Capitol Building dome, White House North Lawn, Reflecting Pool + Washington Monument, National Archives entrance. All walkable within the National Mall area.",t:"—",c:"—"}]},
+{zone:"Hotel",time:"7:00 PM onwards",icon:"🏨",bg:"#ede7f6",items:[
+{n:"Check into hotel (Gaithersburg/Rockville area)",d:"Hotel is ~30 min from DC. Springhill Suites Gaithersburg, Comfort Inn Shady Grove, or similar. Includes WiFi, TV, coffee maker. Rest well — long drive tomorrow to Niagara!",t:"—",c:"Included"}]}],
+food:[{m:"☕ Breakfast",p:"Grab something from a NYC deli before 7 AM pickup — or eat snacks on the bus",c:"$3-5"},{m:"🍕 Lunch",p:"Quick stop near Philly/DC — tour usually stops at a rest area. Packed snacks save money here!",c:"$8-15 or packed"},{m:"🍔 Dinner",p:"Near hotel in Gaithersburg — Chipotle, Five Guys, or any nearby restaurant. Or use your packed snacks!",c:"$8-15"}]},
+
+{date:"Jun 9 (Mon)",title:"Corning → Niagara Falls!",theme:"Day 2: Glass Museum → Watkins Glen → Niagara Night View!",budget:"Tour + optionals",
+depart:"🏨 Hotel checkout AM → Bus departs for Corning",
+cd:"Comfortable clothes for long drive day (~275 miles to Corning, then ~180 to Niagara). Light hiking shoes for Watkins Glen if visiting. RAIN JACKET for Niagara evening! It gets misty + cold at night near falls.",
+zones:[
+{zone:"Corning Museum of Glass",time:"Morning–12:00 PM",icon:"🏛️",bg:"#e3f2fd",items:[
+{n:"Corning Museum of Glass (Optional, 90 min)",d:"~275 miles from DC hotel. World's largest collection of glass art. Watch live glass-blowing demonstrations! You can even try making glass yourself (extra fee). Beautiful and unique museum. Optional: ~$20-25.",t:"90 min",c:"Optional ~$20-25"}]},
+{zone:"Watkins Glen & Finger Lakes",time:"12:30 PM–2:30 PM",icon:"🌊",bg:"#e8f5e9",items:[
+{n:"Watkins Glen State Park + Finger Lakes (Optional, 90 min)",d:"One of the most beautiful gorge trails in the US! 19 waterfalls along a 2-mile gorge trail. The rainbow-mist-filled paths are magical. Should be open in June. Finger Lakes views are gorgeous. Optional: ~$10-12.",t:"90 min",c:"Optional ~$10-12"},
+{n:"📸 Watkins Glen Photo Spots",d:"Rainbow Bridge inside the gorge, Cavern Cascade waterfall, Finger Lakes overlook. Stunning natural photos.",t:"—",c:"—"}]},
+{zone:"Niagara Falls Night View! 🌙",time:"7:00 PM–9:30 PM",icon:"🌊",bg:"#fff3e0",items:[
+{n:"Niagara Falls Night View In-Depth Tour (MANDATORY, 90 min)",d:"This is the highlight! The falls are illuminated with colorful lights at night — absolutely magical. Visit Goat Island, Ram Island, Moon Island. See Horseshoe Falls (the massive Canadian side), Bridal Veil Falls, and American Falls. The mist + colored lights = unforgettable. INCLUDED in tour.",t:"90 min",c:"Included!"},
+{n:"⚠️ RAIN JACKET IS ESSENTIAL",d:"Even from the viewing platforms, the mist from the falls WILL reach you. A rain jacket or poncho is non-negotiable. Also the spray + night air = cold. Bring layers! Your phone may get wet — use a waterproof case or ziplock bag.",t:"—",c:"—"},
+{n:"📸 Niagara Night Photo Spots",d:"Horseshoe Falls with rainbow LED lights, American Falls illuminated, Goat Island lookout point. Use night mode on your phone. Videos capture the sound + lights best!",t:"—",c:"—"}]},
+{zone:"Hotel",time:"9:30 PM onwards",icon:"🏨",bg:"#ede7f6",items:[
+{n:"Hotel near Niagara (Amherst/Buffalo area)",d:"Sleep Inn Amherst, Garden Place Hotel, Lockport Hotel, or similar. Get good sleep — tomorrow is the BIG falls experience + long drive back!",t:"—",c:"Included"}]}],
+food:[{m:"☕ Breakfast",p:"Hotel breakfast (usually basic continental included) or packed snacks",c:"Free-$5"},{m:"🍕 Lunch",p:"Rest stop near Watkins Glen area. Or packed food saves $10-15!",c:"$8-15 or packed"},{m:"🍔 Dinner",p:"Quick dinner near Niagara Falls before or after night tour. Fast food + local diners near hotel.",c:"$8-15"}]},
+
+{date:"Jun 10 (Tue)",title:"Niagara Falls → NYC",theme:"Day 3: Cave of Winds + Maid of the Mist → 400mi back to NYC",budget:"Tour + optionals",
+depart:"🏨 Hotel checkout AM → Niagara tour then drive back",
+cd:"GET WET clothes! You WILL be soaked at Cave of the Winds and Maid of the Mist. Wear: quick-dry shorts/tees, water-friendly sandals or shoes you don't mind getting drenched. They give free ponchos but you'll still get very wet underneath. Bring a change of dry clothes for the bus ride back!",
+zones:[
+{zone:"Niagara Falls Morning Tour (Summer)",time:"8:00 AM–12:00 PM",icon:"🌊",bg:"#e0f7fa",items:[
+{n:"Niagara Falls Classic Tour (Optional, 2.5 hrs)",d:"THE bucket-list Niagara experience! June = summer itinerary so BOTH Cave of the Winds and Maid of the Mist are open. This is a MUST-DO optional (~$50-60). Includes:",t:"2.5 hrs",c:"Optional ~$50-60"},
+{n:"🌊 Whirlpool Park",d:"Start with views of the Niagara Whirlpool — a natural pool of swirling water downstream. Overlook the gorge and feel the power of the rapids. Great photo spot.",t:"20 min",c:"Part of tour"},
+{n:"💨 Cave of the Winds (GET SOAKED!)",d:"Descend 175 feet into the Niagara Gorge via elevator. Walk along wooden walkways FEET from Bridal Veil Falls. The 'Hurricane Deck' puts you directly under the falls — 60,000 gallons/second crashing around you. You WILL be completely drenched. They provide free ponchos + sandals. This is the #1 thrill at Niagara!",t:"45 min",c:"Part of tour"},
+{n:"🚢 Maid of the Mist Boat Ride",d:"The legendary boat that sails INTO the base of Horseshoe Falls! Feel the thunderous roar, see the massive wall of water from below, get engulfed in mist. Free poncho provided. One of the most iconic tourist experiences in the world. Emotional, thrilling, unforgettable.",t:"30 min",c:"Part of tour"},
+{n:"📸 THE Niagara Photo Spots",d:"Horseshoe Falls from Goat Island, Bridal Veil Falls from Luna Island, Cave of the Winds wooden walkway (waterproof your phone!), Maid of the Mist approaching the falls, American Falls from Prospect Point observation tower.",t:"—",c:"—"}]},
+{zone:"Drive Back to NYC",time:"12:30 PM–10:00 PM",icon:"🚌",bg:"#fff3e0",items:[
+{n:"Lunch break near Niagara Falls + 400 mile drive back",d:"Tour stops for lunch near the falls area (30-45 min). Then the long drive back to NYC — about 6.5-7 hours with rest stops. Relax, sleep, watch movies on your phone. Arrive NYC ~10 PM.",t:"~7 hrs",c:"Lunch $8-15"},
+{n:"⚠️ Arrive NYC ~10 PM → YMCA",d:"Tour drops you back in NYC around 10 PM (same pickup location). Head to YMCA — your room is re-booked from Jun 10! Since check-in was 3 PM and you arrive 10 PM, room is ready. Check in at 24hr desk, collect stored bags, shower, CRASH. Big NYC day tomorrow!",t:"30 min",c:"$3 subway"}]}],
+food:[{m:"☕ Breakfast",p:"Hotel breakfast before checkout. Load up — long day ahead!",c:"Free"},{m:"🍕 Lunch",p:"Near Niagara Falls during lunch break. Diner, fast food, or packed snacks.",c:"$8-15"},{m:"🍔 Dinner",p:"Rest stop on the drive back OR eat at YMCA area when you return. Deli near Columbus Circle.",c:"$8-12"}]},
+
+{date:"Jun 11 (Wed)",title:"Central Park & Museums",theme:"Nature → Culture → UWS",budget:"$45-70",
+depart:"🚶 Leave YMCA 8 AM → Central Park is across the street!",
+cd:"Activewear for morning park. Smart casual for museum. Comfy shoes for trails. Layer for AC museum.",
+zones:[
+{zone:"Central Park Deep Dive",time:"8:00 AM–12:00 PM",icon:"🌳",bg:"#e8f5e9",dir:"🚶 Cross the street from YMCA into Central Park at 63rd St entrance!",
+items:[
+{n:"Strawberry Fields → Bethesda → Bow Bridge → Belvedere Castle",d:"Steps from YMCA! Imagine mosaic, iconic fountain, romantic bridge, castle views. All free.",t:"3 hrs",c:"Free"}]},
+{zone:"Museum Mile",time:"12:30 PM–5:00 PM",icon:"🎨",bg:"#ede7f6",dir:"🚶 Exit Central Park east side at 82nd. Met is right there. OR walk west to Natural History (15 min).",
+items:[
+{n:"The Met ($30) OR Natural History ($28)",d:"Met: Temple of Dendur, Rooftop Garden. Nat History: Dinosaurs. Pick ONE.",t:"2.5 hrs",c:"$28-30"}]},
+{zone:"Evening",time:"5:30 PM–9:00 PM",icon:"🎭",bg:"#fce4ec",items:[
+{n:"Lincoln Center + Amsterdam Ave",d:"Fountain lit at night. Amsterdam = local UWS dining strip.",t:"2 hrs",c:"Free"}]}],
+food:[{m:"☕ Breakfast",p:"Levain Bakery (6oz cookies) or Gray's Papaya hot dogs",c:"$5-8"},{m:"🌮 Lunch",p:"Halal cart outside The Met",c:"$6-10"},{m:"🍝 Dinner",p:"Parm (Carbone team) or Covacha (Michelin Mexican)",c:"$15-25"}]},
+
+{date:"Jun 12 (Thu)",title:"High Line & Village",theme:"Art → Gardens → Bohemian NYC",budget:"$35-65",
+depart:"🚇 Leave YMCA 8:45 AM → 7 train Times Sq to Hudson Yards (15 min)",
+cd:"Casual-stylish — Greenwich Village/SoHo. Men: chinos+nice tee. Women: sundress+comfy sandals.",
+zones:[
+{zone:"High Line & Chelsea",time:"9:00 AM–1:00 PM",icon:"🌿",bg:"#e8f5e9",dir:"🚇 7 train from Times Sq to 34th-Hudson Yards (1 stop). Start High Line at north end, walk south.",
+items:[
+{n:"Hudson Yards → High Line → Chelsea Market → Little Island",d:"Elevated park, food hall, island on water. All free (Little Island may need timed ticket).",t:"3 hrs",c:"Free"}]},
+{zone:"Village & SoHo",time:"1:30 PM–6:00 PM",icon:"🎸",bg:"#fff3e0",dir:"🚶 Continue south from Chelsea on foot. Village → SoHo → Chinatown all walkable (15 min each).",
+items:[
+{n:"Village → Washington Sq → SoHo → Chinatown",d:"Friends bldg (90 Bedford), arch, cast-iron buildings, Ferrara cannoli (since 1892).",t:"3.5 hrs",c:"$5-8"}]},
+{zone:"East Village Evening",time:"6:30 PM–10:00 PM",icon:"🌙",bg:"#ede7f6",dir:"🚶 Walk east from Chinatown into East Village (10 min). Return: F train from 2nd Ave to 57th.",
+items:[
+{n:"St. Marks Place → Katz's Deli",d:"Cool neighborhood. Katz's: pastrami $28 feeds 2. 'When Harry Met Sally.'",t:"2.5 hrs",c:"$6-28"}]}],
+food:[{m:"☕ Breakfast",p:"Bodega BEC (bacon egg cheese on a roll, SPK) — $5",c:"$5-6"},{m:"🥟 Lunch",p:"Los Tacos No.1 (Chelsea Mkt $5) or Vanessa's Dumplings ($3)",c:"$5-10"},{m:"🥩 Dinner",p:"Katz's Deli (split pastrami!) or Mamoun's Falafel ($6)",c:"$6-28"}]},
+
+{date:"Jun 13 (Fri)",title:"Last Day & Depart",theme:"Checkout 11 AM → Explore → Bus Montreal 10:45 PM",budget:"$35-60",
+depart:"🏊 YMCA pool 7 AM → Checkout by 11 AM → Store bags",
+cd:"Comfortable travel clothes — overnight bus tonight. Layers for AC. Hoodie essential. Comfy pants.",
+zones:[
+{zone:"Morning",time:"7:00 AM–11:00 AM",icon:"🌅",bg:"#e3f2fd",items:[
+{n:"YMCA pool → Checkout → Store bags ($2/bag)",d:"Last pool/sauna! Pack, checkout, store bags for the day.",t:"2 hrs",c:"$2-4"}]},
+{zone:"Staten Island Ferry + Explore",time:"11:30 AM–6:00 PM",icon:"⛴️",bg:"#e8f5e9",dir:"🚇 1 train from 59th to South Ferry (30 min). Walk into Whitehall Terminal. No ticket needed!",
+items:[
+{n:"Free ferry! + Jackson Heights or shopping",d:"Best free activity in NYC. Then Queens food trip or souvenir shopping.",t:"5 hrs",c:"Free+$10-30"}]},
+{zone:"Departure",time:"7:00 PM–10:45 PM",icon:"🚌",bg:"#fff3e0",items:[
+{n:"Last dinner → Bags → Bus to Montreal 10:45 PM",d:"Bus ~6-7 hrs overnight. Neck pillow, eye mask, hoodie, snacks.",t:"3 hrs",c:"$8-15"}]}],
+food:[{m:"☕ Breakfast",p:"Dunkin' (budget) or Daily Provisions (maple cruller)",c:"$5-10"},{m:"🍛 Lunch",p:"Jackson Heights unlimited buffet $10-12 or Chinatown",c:"$8-12"},{m:"🍔 Dinner",p:"Shake Shack (Columbus Circle)",c:"$10-18"}]}
+]},
+
+{id:"mtl",em:"🍁",nm:"Montréal",dt:"Jun 14–16",nt:"3 days",gr:["#00897b","#4db6ac"],
+cl:{g:"20-28°C. Walkable. European-casual vibe.",m:"Shorts/chinos, tees, walking shoes, light jacket for evenings. Lean European casual.",w:"Sundresses, casual elegant. Cardigan for terrasses. Comfy shoes — cobblestones in Old Montreal!"},
+ig:["📸 Notre-Dame Basilica — blue ceiling + gold stars interior","📸 Old Montreal cobblestones — rue Saint-Paul with lamps at night","📸 Mont Royal Lookout — skyline panorama at golden hour","📸 Plateau colorful spiral staircases — Rue Drolet (uniquely Montreal!)","📸 Jacques Cartier Bridge — LED lights from Old Port at night","📸 Mile End street art — MURAL Festival adds new ones in June!","📸 St-Viateur Bagel Shop — wood-fired oven through the window","📸 Olympic Stadium & Tower — futuristic architecture, tallest inclined tower in the world"],
+fg:[
+{area:"Plateau & Saint-Denis",icon:"🎨",note:"Bohemian. Best terrasses.",spots:[
+{n:"La Banquise",t:"Poutine",p:"$",d:"24/7. 30+ varieties. THE poutine pilgrimage.",m:"La Classique or La T-Rex"},
+{n:"Schwartz's Deli",t:"Smoked Meat",p:"$",d:"Since 1928. Cash only. Medium-fat on rye.",m:"Smoked meat sandwich + pickle"},
+{n:"Romados",t:"Portuguese Chicken",p:"$",d:"Piri-piri rotisserie. Massive portions $10-15.",m:"Quarter chicken with fries"},
+{n:"Beautys Luncheonette",t:"Brunch",p:"$",d:"Since 1942. Trudeau ate here.",m:"Beauty's Special (bagel+lox)"}]},
+{area:"Mile End (Bagels!)",icon:"🥯",note:"Bagels + coffee + street art.",spots:[
+{n:"St-Viateur Bagel",t:"Bagels",p:"$",d:"24/7 wood-fired since 1957. Dozen $8.",m:"Sesame bagel warm from oven"},
+{n:"Fairmount Bagel",t:"Bagels",p:"$",d:"24/7. Slightly sweeter recipe.",m:"Poppy seed with cream cheese"},
+{n:"Wilensky's Light Lunch",t:"Deli",p:"$",d:"Since 1932. 'The Special' unchanged 90+ yrs.",m:"Wilensky's Special + cherry Coke"}]},
+{area:"Jean-Talon Market",icon:"🍎",note:"Open-air market + Little Italy.",spots:[
+{n:"Market vendors",t:"Fresh",p:"$",d:"Quebec strawberries in June! Maple syrup $8-12 for gifts.",m:"Strawberries + oka cheese"},
+{n:"Première Moisson",t:"Bakery",p:"$",d:"Beloved chain. Everything excellent.",m:"Chocolate croissant + espresso"}]},
+{area:"Olympic Park Area",icon:"🏟️",note:"East Montreal. Metro Green Line to Pie-IX.",spots:[
+{n:"Cafe at Olympic Park",t:"Cafe",p:"$",d:"Grab coffee/snack at the Esplanade cafe before or after the Tower visit.",m:"Quick espresso + pastry"},
+{n:"Hochelaga neighborhood eats",t:"Various",p:"$",d:"The neighborhood around Olympic Park (Hochelaga-Maisonneuve) has charming local bistros and bakeries. Less touristy, very authentic Montreal.",m:"Any local bistro — ask a local for their favorite"}]}],
+days:[
+{date:"Jun 14 (Sun)",title:"Old Montreal & Waterfront",theme:"Arrive 7 AM → Rest → Cobblestones → Basilica",budget:"$40-65 CAD",
+depart:"🚌 Arrive 7 AM → Rest at friend place till 10 AM",
+cd:"Comfy after overnight bus. Smart-casual for Old Montreal PM (NO heels on cobblestones!). Light jacket for evening.",
+zones:[
+{zone:"Arrive & Rest",time:"7:00 AM–9:30 AM",icon:"🚌",bg:"#e0f2f1",items:[
+{n:"Arrive → Friend's house → Transit pass",d:"Rest, shower, breakfast. Buy 3-day pass ($21.25 CAD) at metro station.",t:"2 hrs",c:"$21.25"}]},
+{zone:"Old Montreal",time:"10:00 AM–2:00 PM",icon:"🏛️",bg:"#e0f7fa",dir:"🚇 Metro Orange line to Place-d Armes. Exit into heart of Old Montreal. All walkable from here.",
+items:[
+{n:"Place d'Armes → Notre-Dame ($16) → Rue Saint-Paul → Old Port",d:"Europe-in-Canada. Neo-Gothic basilica, oldest street, waterfront.",t:"3 hrs",c:"$16"}]},
+{zone:"Chinatown & Downtown",time:"2:30 PM–5:30 PM",icon:"🥟",bg:"#fff3e0",dir:"🚶 Walk north from Old Montreal (5 min). Chinatown → St. Catherine St → Underground City all connected.",
+items:[
+{n:"Chinatown → St. Catherine St → Underground City",d:"Cheap lunch. Main shopping strip. 33km underground network!",t:"2 hrs",c:"$8-12"}]},
+{zone:"Evening",time:"6:00 PM–10:00 PM",icon:"🌃",bg:"#ede7f6",items:[
+{n:"Old Montreal at night + bridge lights",d:"Cobblestones + lamps. Street performers. Jacques Cartier Bridge LEDs.",t:"2 hrs",c:"Free"}]}],
+food:[{m:"☕ Breakfast",p:"Friend's place or cafe croissant + café au lait",c:"Free-$6"},{m:"🍜 Lunch",p:"Chinatown pho or dim sum",c:"$8-15"},{m:"🥩 Dinner",p:"Schwartz's smoked meat sandwich ($12). Cash only!",c:"$10-15"}]},
+
+{date:"Jun 15 (Mon)",title:"Mont Royal & Mile End",theme:"Mountain → Plateau → Bagels!",budget:"$35-55 CAD",
+depart:"🚇 Leave by 8:15 AM → Metro to Mont-Royal (15 min)",
+cd:"HIKING clothes AM (moderate hike). Change to casual for Plateau. Comfy shoes all day.",
+zones:[
+{zone:"Mont Royal",time:"8:30 AM–12:00 PM",icon:"⛰️",bg:"#e8f5e9",dir:"🚇 Metro to Mont-Royal station. Walk west into park. 30-min moderate hike to summit lookout.",
+items:[
+{n:"Park → Lookout → Cross",d:"30-min hike to THE Montreal view. Same architect as Central Park. Free.",t:"2.5 hrs",c:"Free"}]},
+{zone:"Plateau & Mile End",time:"12:30 PM–6:30 PM",icon:"🎨",bg:"#fff8e1",dir:"🚶 Walk downhill from Mont Royal into Plateau (15 min). Mile End is 20 min north on Saint-Laurent.",
+items:[
+{n:"Spiral stairs → La Banquise → Bagels → Street art",d:"Iconic staircases (photo gold!). 30+ poutines. Wood-fired bagel war: try BOTH. Murals.",t:"5 hrs",c:"$10-15"}]},
+{zone:"Evening",time:"7:00 PM–10:00 PM",icon:"🌙",bg:"#f3e5f5",items:[
+{n:"Saint-Denis terrasses + jazz bar",d:"Outdoor patio culture. Live jazz $5-15 cover.",t:"2 hrs",c:"$5-15"}]}],
+food:[{m:"🥯 Breakfast",p:"St-Viateur or Fairmount — warm from wood-fired oven!",c:"$2-5"},{m:"🍟 Lunch",p:"La Banquise (24/7 poutine, 30+ varieties)",c:"$10-15"},{m:"🌮 Dinner",p:"Romados Portuguese chicken + piri-piri",c:"$8-15"}]},
+
+{date:"Jun 16 (Tue)",title:"Market & Farewell",theme:"Jean-Talon → Museum → Pack for Toronto",budget:"$35-60 CAD",
+depart:"🚇 Leave by 8:45 AM → Metro to Jean-Talon (20 min)",
+cd:"Casual market clothes. Pack tonight for Toronto bus tomorrow.",
+zones:[
+{zone:"Jean-Talon Market",time:"9:00 AM–11:30 AM",icon:"🍎",bg:"#e8f5e9",
+dir:"🚇 Metro Green line to Jean-Talon station. Exit and you are at the market entrance.",
+items:[
+{n:"Market + Little Italy + maple syrup gifts!",d:"Open-air market. Quebec strawberries in June! Buy maple syrup ($8-12 CAD for gifts — way cheaper than tourist shops). Little Italy espresso bars. Browse, taste, stock up.",t:"2 hrs",c:"$10-25 gifts",g:"Jean-Talon Market Montreal"}]},
+{zone:"Olympic Park (Same Metro Line!)",time:"12:00 PM–2:00 PM",icon:"🏟️",bg:"#e3f2fd",
+dir:"🚇 Green Line from Jean-Talon → Pie-IX station (6 stops east, ~12 min). Exit and Olympic Stadium is right there!",
+items:[
+{n:"Montreal Olympic Stadium & Tower",d:"Home of the 1976 Olympics! The stadium exterior is FREE to walk around — it is massive and futuristic. The Montreal Tower is the tallest inclined tower in the world (165m). Take the funicular to the observatory for panoramic views of the entire city (~$23 CAD). Allow 1-1.5 hrs for tower + exploring the exterior.",t:"1.5 hrs",c:"Free exterior / $23 tower",g:"Olympic Stadium Montreal"},
+{n:"Biodome (optional)",d:"Right next to the stadium. Four ecosystems under one roof — tropical rainforest, polar region, marine, forest. ~$23 CAD. Great if you have extra time, but the Tower alone is worth the trip.",t:"1-2 hrs",c:"$23 optional",g:"Montreal Biodome"},
+{n:"📸 Olympic Park Photo Spots",d:"Stadium exterior with the dramatic tower swooping overhead, funicular ascending the tower, panoramic city views from the top, the Esplanade with the stadium behind you.",t:"—",c:"—"}]},
+{zone:"Museums (Downtown)",time:"2:30 PM–5:00 PM",icon:"🎨",bg:"#e3f2fd",
+dir:"🚇 Green Line from Pie-IX → Peel or Guy-Concordia station for Fine Arts Museum (~20 min). Or Place-d Armes for Pointe-à-Callière.",items:[
+{n:"Fine Arts Museum (FREE permanent!) or Pointe-à-Callière ($24)",d:"One of Canada's best, free collection. Or archaeology over 1642 ruins.",t:"2 hrs",c:"Free-$24"}]},
+{zone:"Evening — Pack",time:"5:00 PM–10:00 PM",icon:"📦",bg:"#fff3e0",items:[
+{n:"Last food crawl + buy road bagels ($8 dozen) + pack",d:"Hit everything missed. Bagels travel well! Early night.",t:"3 hrs",c:"$10-20"}]}],
+food:[{m:"☕ Breakfast",p:"Première Moisson at Jean-Talon — croissant + espresso",c:"$5-8"},{m:"🥪 Lunch",p:"Main Deli (across Schwartz's — same quality, no line!)",c:"$10-15"},{m:"🍝 Dinner",p:"Little Italy trattoria or one last La Banquise poutine!",c:"$12-25"}]}
+]},
+
+{id:"tor",em:"🏙️",nm:"Toronto",dt:"Jun 17–20",nt:"3 nights",gr:["#c2185b","#f06292"],
+cl:{g:"20-28°C. Diverse, casual. Kensington Market = ultra-casual.",m:"Shorts, tees, sneakers. Swim trunks for Islands. Light jacket for ferry.",w:"Sundresses, casual summer. Swimsuit for Islands. Kensington is bohemian — dress expressive!"},
+ig:["📸 Toronto Islands — skyline from Ward's Island","📸 CN Tower — from below at Roundhouse Park","📸 Graffiti Alley (Rush Lane) — floor-to-ceiling art","📸 Distillery District — cobblestones + red brick","📸 Nathan Phillips Sq — TORONTO sign + City Hall","📸 Kensington Market — colorful shopfronts","📸 Flatiron Building — triangular brick + mural","📸 Rogers Centre — retractable roof from CN Tower above","📸 Entertainment District — neon lights + CN Tower backdrop at night"],
+fg:[
+{area:"Kensington Market (Home!)",icon:"🎨",note:"Steps from hostel.",spots:[
+{n:"Seven Lives Tacos",t:"Baja Tacos",p:"$",d:"Gobernador (smoked tuna+shrimp) is the star.",m:"Gobernador taco"},
+{n:"Wanda's Pie in the Sky",t:"Pie",p:"$",d:"R&B Medley (raspberry+blueberry) = dream.",m:"R&B Medley slice"},
+{n:"Blackbird Baking",t:"Bakery",p:"$",d:"Cinnamon bun is legendary.",m:"Cinnamon bun + espresso"}]},
+{area:"Downtown",icon:"🏙️",note:"Near CN Tower.",spots:[
+{n:"Pai Northern Thai",t:"Thai",p:"$$",d:"Toronto's most acclaimed. Khao soi is legendary.",m:"Khao soi curry noodle soup"},
+{n:"Carousel Bakery",t:"Peameal Bacon",p:"$",d:"St. Lawrence Market. THE Toronto sandwich $9.",m:"Peameal bacon sandwich"},
+{n:"Burger's Priest",t:"Smashburger",p:"$",d:"Cult chain. 'The Option' double w/ cheese.",m:"The Option burger"}]}],
+days:[
+{date:"Jun 17 (Wed)",title:"Kensington & CN Tower",theme:"Arrive 1:35 PM → Explore → CN Tower Sunset",budget:"$55-85 CAD",
+depart:"🚌 Arrive 1:35 PM → TTC to Spadina → Walk to hostel",
+cd:"Travel clothes, change at hostel. Smart casual for CN Tower sunset.",
+zones:[
+{zone:"Arrive & Settle",time:"1:35 PM–3:30 PM",icon:"🚌",bg:"#fce4ec",items:[
+{n:"Bus → Samesun Hostel (Kensington Market)",d:"TTC to Spadina. Check-in 3 PM. Free breakfast! Transit: contactless $3.30/ride.",t:"45 min",c:"$3.30"}]},
+{zone:"Kensington & Chinatown",time:"3:30 PM–5:30 PM",icon:"🎨",bg:"#fff3e0",dir:"🚶 Walk out of Samesun — you are IN Kensington! Chinatown is 2 blocks east on Spadina.",
+items:[
+{n:"Market + Graffiti Alley + Chinatown",d:"Bohemian market, street art, massive Chinatown. All walkable from hostel.",t:"1.5 hrs",c:"Free"}]},
+{zone:"CN Tower & Entertainment District",time:"6:00 PM–10:00 PM",icon:"🏙️",bg:"#e3f2fd",dir:"🚌 Spadina streetcar south to King, transfer 504 east to Roundhouse Park. OR Uber $8-10. CN Tower + Rogers Centre + Entertainment District all within 5 min walk.",
+items:[
+{n:"CN Tower at Sunset ($45)",d:"553m tower — tallest free-standing in Western Hemisphere. Glass floor, LookOut, SkyPod. Book sunset slot for golden hour views of lake + islands + city!",t:"1.5 hrs",c:"$45",g:"CN Tower Toronto"},
+{n:"Rogers Centre (walk around)",d:"2 min from CN Tower. Home of Toronto Blue Jays. Walk around the iconic retractable-roof stadium. If a game is on, tickets start ~$20 CAD for an amazing live sports experience!",t:"15 min",c:"Free exterior",g:"Rogers Centre Toronto"},
+{n:"Entertainment District stroll",d:"The whole CN Tower area = Entertainment District. Restaurants, bars, theaters. Walk east to Hockey Hall of Fame building (Front & Yonge). Ripley's Aquarium right here too. Great evening energy!",t:"30 min",c:"Free",g:"Entertainment District Toronto"},
+{n:"Harbourfront & Lake Ontario",d:"Walk south to waterfront boardwalk. Lake stretches to horizon. Toronto Islands glow across the water. Peaceful end to Day 1.",t:"20 min",c:"Free",g:"Harbourfront Centre Toronto"}]}],
+food:[{m:"🌮 Lunch",p:"Seven Lives Tacos (Kensington) — Gobernador taco",c:"$8-12"},{m:"🥟 Snack",p:"Chinatown bakery — $2 egg tarts + BBQ pork buns",c:"$3-8"},{m:"🍜 Dinner",p:"Pai Northern Thai — khao soi is unforgettable",c:"$12-20"}]},
+
+{date:"Jun 18 (Thu)",title:"Islands & Distillery",theme:"Beach → Historic District → Queen West",budget:"$40-65 CAD",
+depart:"🚶 Leave hostel 8:30 AM → Streetcar to ferry (20 min)",
+cd:"BEACH DAY! Swimsuit under clothes, towel, sunscreen. Change to casual-cool for Queen West evening.",
+zones:[
+{zone:"Toronto Islands",time:"9:00 AM–1:00 PM",icon:"🏝️",bg:"#e0f7fa",dir:"🚌 Streetcar 510/509 from Spadina to Jack Layton Ferry Terminal. Ferry every 15-30 min.",
+items:[
+{n:"Ferry $9 → Beach → Skyline views",d:"Car-free island. Beaches, bikes ($10-15/hr). THE skyline view.",t:"3 hrs",c:"$9"}]},
+{zone:"Distillery District",time:"2:00 PM–4:30 PM",icon:"🏭",bg:"#fff3e0",dir:"🚌 504 King streetcar east to Parliament, walk south 10 min. OR Uber $8.",
+items:[
+{n:"Victorian distillery → galleries → Balzac's Coffee",d:"Free pedestrian village. Cobblestones, art, gorgeous cafe.",t:"2 hrs",c:"Free-$6"}]},
+{zone:"Evening",time:"5:00 PM–10:00 PM",icon:"🌙",bg:"#f3e5f5",items:[
+{n:"Queen St W → TORONTO sign → Dundas Square",d:"Trendy strip, iconic sign photo, Toronto's Times Square.",t:"3 hrs",c:"Free"}]}],
+food:[{m:"☕ Breakfast",p:"FREE Samesun breakfast or Blackbird Baking",c:"Free-$6"},{m:"🍔 Lunch",p:"Island picnic from Kensington (save 50% vs island food)",c:"$5-10"},{m:"🍜 Dinner",p:"Ramen Isshin or Banh Mi Boys (kimchi fries!)",c:"$10-18"}]},
+
+{date:"Jun 19 (Thu)",title:"St. Lawrence & ROM",theme:"Market → Museum → Pack for Kingston",budget:"$40-65 CAD",
+depart:"🚇 Leave hostel 7:45 AM → Subway to St. Lawrence Mkt",
+cd:"Smart casual for market+museum. PACK TONIGHT — 5 AM departure for Kingston!",
+zones:[
+{zone:"St. Lawrence Market",time:"8:00 AM–11:30 AM",icon:"🍎",bg:"#e8f5e9",dir:"🚇 Subway to Union Station, walk east 10 min to market (93 Front St E).",
+items:[
+{n:"Market → Peameal Sandwich ($9) → Flatiron",d:"NatGeo-rated. 120+ vendors. THE Toronto sandwich. Iconic building.",t:"3 hrs",c:"$9"}]},
+{zone:"ROM",time:"12:00 PM–4:00 PM",icon:"🏛️",bg:"#e3f2fd",items:[
+{n:"Royal Ontario Museum ($23) or AGO ($25)",d:"Canada's largest museum. Crystal entrance. Or Frank Gehry's AGO.",t:"2.5 hrs",c:"$23-25"}]},
+{zone:"Evening — PACK!",time:"4:30 PM–10:00 PM",icon:"📦",bg:"#fff3e0",items:[
+{n:"Kensington food crawl → Pack for 5 AM",d:"Gus Tacos, Wanda's Pie, Jamaican patties. UP Express $12.35 to Pearson.",t:"4 hrs",c:"$5-18"}]}],
+food:[{m:"☕ Breakfast",p:"FREE Samesun or St. Lawrence Market vendors",c:"Free-$6"},{m:"🥪 Lunch",p:"Carousel Bakery peameal bacon sandwich ($9)",c:"$9"},{m:"🌮 Dinner",p:"Kensington farewell: Gus Tacos + Wanda's Pie + patty",c:"$10-18"}]}
+]},
+
+{id:"lv",em:"🎰",nm:"Las Vegas",dt:"Jun 21–23",nt:"2 nights",gr:["#f9a825","#ffcc02"],
+cl:{g:"SCORCHING 38-42°C (100-108°F). Light, breathable, sun-protective.",m:"Ultra-light shorts, breathable tees, comfortable sandals/sneakers, hat, sunscreen. Evening: smart casual (collared shirt). No flip-flops at clubs.",w:"Light sundresses, shorts+tanks, sandals, hat, sunscreen. Evening: nice dress for Strip dining. Carry cardigan — AC inside is arctic!"},
+ig:["📸 Welcome to Las Vegas Sign — go at night, shorter line","📸 Bellagio Fountains — night show from railing","📸 The Sphere — LED exterior from Venetian area","📸 Venetian canals — fake sky ceiling + gondolas","📸 Caesars Forum Shops — painted sky ceiling","📸 Fremont Street — LED canopy + neon","📸 Paris Eiffel Tower — from Bellagio fountain side at night"],
+fg:[
+{area:"Planet Hollywood / Miracle Mile",icon:"🏨",note:"Your hotel! 170+ shops.",spots:[
+{n:"Fat Tuesday",t:"Frozen Drinks",p:"$",d:"190 Octane is the move. Warning: strong!",m:"190 Octane frozen drink"},
+{n:"Earl of Sandwich",t:"Sandwiches",p:"$",d:"Hot pressed $8-10. Holiday Turkey legendary.",m:"Holiday Hot Turkey"},
+{n:"Pampas",t:"Brazilian Churrasco",p:"$$$",d:"Unlimited meat tableside $45-55. The splurge.",m:"Say yes to everything — especially picanha"}]},
+{area:"Center Strip",icon:"🎰",note:"Walk from Planet Hollywood.",spots:[
+{n:"Secret Pizza (Cosmopolitan)",t:"Pizza",p:"$",d:"3rd floor NO SIGN. Follow vinyl record hallway. $6/slice.",m:"Any slice — the experience IS the thing"},
+{n:"Mon Ami Gabi",t:"French Bistro",p:"$$$",d:"Paris Las Vegas PATIO facing Bellagio fountains. Best dinner view.",m:"Patio + steak frites watching fountains"},
+{n:"In-N-Out Burger",t:"Burgers",p:"$",d:"ON the Strip! California legend. $8-10.",m:"Double-Double Animal Style"}]},
+{area:"Budget Hacks!",icon:"💰",note:"Vegas on the cheap.",spots:[
+{n:"FREE casino drinks",t:"Hack",p:"$",d:"Penny slots = free cocktails. Tip $1-2.",m:"Penny slots + free drinks"},
+{n:"CVS/Walgreens",t:"Essentials",p:"$",d:"Water $1 vs $5-8 at hotels. LIFESAVER in 40°C.",m:"Buy water case on arrival"}]}],
+days:[
+{date:"Jun 21 (Sun)",title:"Strip Walk & Bellagio",theme:"Arrive 10 AM → Strip → Check-in 3 PM → Night!",budget:"$50-100",
+depart:"✈️ Land ~10 AM Vegas time → Taxi to Planet Hollywood (20 min)",
+cd:"LIGHT clothes. Shorts, tee, hat, sunglasses. Water ALWAYS. Carry cardigan for arctic AC. Evening: smart casual.",
+zones:[
+{zone:"LAS Airport → Planet Hollywood (CHEAP!)",time:"10:00 AM–11:00 AM",icon:"✈️",bg:"#fff8e1",
+dir:"🚌 CHEAPEST: RTC bus 109 from airport Level 0 to Strip. $6 (2-hr) or $8 (24-hr pass, covers Deuce too!). Get off at 'WB Flamingo after Linq' — 3 min walk to Planet Hollywood!",
+items:[
+{n:"💰 CHEAPEST: RTC Bus 109 ($6-8!)",d:"At airport Level 0, follow 'Ground Transportation' signs to RTC bus stop. Take Route 109 to Strip. Get off at 'WB Flamingo after Linq' stop (~24 min). Walk 3 min south to Planet Hollywood. Buy $8 24-hr pass — also covers Deuce Strip bus all day! Runs hourly. For 2 people: $16 total vs taxi $22 or Uber $30-40 with surge!",t:"30-40 min",c:"$6-8",g:"Harry Reid International Airport Las Vegas"},
+{n:"Drop bags at Planet Hollywood",d:"Bell desk stores bags FREE before check-in. Freshen up in lobby restroom. Grab a Fat Tuesday frozen drink from Miracle Mile Shops (attached!) — Vegas ritual!",t:"15 min",c:"Free",g:"Planet Hollywood Las Vegas"}]},
+{zone:"South Strip Walk + Bellagio",time:"11:30 AM–2:30 PM",icon:"🎰",bg:"#e8f5e9",
+dir:"🚶 All walkable! Bellagio is 5 min north. Paris is next door. Cosmopolitan is across the street.",
+items:[
+{n:"Bellagio Fountains (FREE) → Conservatory → Paris → Cosmopolitan",d:"Fountain show every 15-30 min. Conservatory = jaw-dropping floral display. Paris Eiffel Tower view ($25 optional). Cosmopolitan Chandelier Bar = 3-story Instagram photo.",t:"2 hrs",c:"Free",g:"Bellagio Fountains Las Vegas"}]},
+{zone:"Check-in & North Strip",time:"3:00 PM–6:30 PM",icon:"🔑",bg:"#e8f5e9",dir:"🚶 All walkable! Venetian is 15 min walk north from Planet Hollywood on the Strip.",
+items:[
+{n:"Check in → Pool → Venetian → Wynn",d:"Rest in AC! Pool free for guests. Venetian canals free. Wynn lobby free.",t:"3 hrs",c:"Free"}]},
+{zone:"🎰 CASINO CRAWL — Vibes + Play!",time:"7:00 PM–Late",icon:"🃏",bg:"#ede7f6",
+dir:"🚶 All on the Strip! Walk north from Planet Hollywood. Hit casinos in order going north, then loop back south.",
+items:[
+{n:"💎 WALK-THROUGH ONLY: Bellagio (Luxury Vibes)",d:"THE most iconic casino. Elegant, serene, upscale. Marble floors, soft lighting. Min $25-50 at tables (expensive!). Just walk through, watch high rollers at the poker room, soak in the atmosphere. The lobby + conservatory are worth a visit alone. FREE to walk around!",t:"30 min",c:"Free to walk",g:"Bellagio Casino Las Vegas"},
+{n:"💎 WALK-THROUGH ONLY: Wynn/Encore (Ultra-Luxury)",d:"Most refined casino in Vegas. Beautiful gardens, calm luxury, art installations. Table minimums $25-50+ (too pricey to play). Walk through for the aesthetics — it feels like a 5-star hotel, not a typical casino. The floral atrium alone is worth seeing.",t:"20 min",c:"Free to walk",g:"Wynn Las Vegas Casino"},
+{n:"💎 WALK-THROUGH ONLY: Venetian (Grand Italian)",d:"225,000 sq ft of gaming! Indoor canals with gondolas, painted sky ceiling, St. Mark's Square replica. The scale is mind-blowing. Walk through from Venetian into Palazzo for a calmer vibe. Over 1,000 slot machines + 225 table games. Great for photos even if you don't play.",t:"30 min",c:"Free to walk",g:"Venetian Casino Las Vegas"},
+{n:"💎 WALK-THROUGH: Caesars Palace (Classic Vegas)",d:"The OG Strip casino. Roman theme, Forum Shops with painted sky ceiling that changes from dawn to dusk. Statues everywhere. The casino floor is MASSIVE. This is what Vegas looks like in movies.",t:"20 min",c:"Free to walk",g:"Caesars Palace Casino Las Vegas"},
+{n:"🎮 PLAY HERE: Planet Hollywood (Your Hotel!)",d:"Start playing at YOUR hotel — most convenient! Good mix of penny slots and table games. Table minimums $15-25. Penny slots let you play for $0.01/spin and you get FREE cocktails while playing (tip $1-2 per drink). Set a strict $20-30 budget and treat it as entertainment!",t:"1 hr",c:"$20-30 budget",g:"Planet Hollywood Casino Las Vegas"},
+{n:"🎮 PLAY HERE: Excalibur (Budget-Friendly!)",d:"Medieval-themed casino. One of the CHEAPEST on the Strip! Table minimums $10-15 (blackjack, roulette). Lots of penny/nickel slots. Fun, relaxed vibe — great for first-timers. South of Planet Hollywood, ~10 min walk.",t:"45 min",c:"$10-20 budget",g:"Excalibur Casino Las Vegas"},
+{n:"🎮 PLAY HERE: The STRAT (Cheapest on Strip!)",d:"North end of Strip. Lowest table minimums on the Strip: $10-15 blackjack. More penny slots than almost anywhere. Less crowded = more relaxed. Worth combining with the observation deck ($25 for views).",t:"45 min",c:"$10-20 budget",g:"The STRAT Casino Las Vegas"},
+{n:"💡 Casino Gambling Tips for Indians",d:"🎯 Set a STRICT budget ($20-50 total) and STOP when it's gone. 🎯 Penny slots = cheapest entertainment + FREE DRINKS while playing (tip $1-2). 🎯 Put $5 in a penny slot, bet minimum, order free cocktails — cheapest bar in Vegas! 🎯 Blackjack is the best odds: $10-15 min at Excalibur/STRAT. 🎯 NEVER chase losses. 🎯 Sign up for a free Players Card at your hotel — earns you free stuff even while losing!",t:"—",c:"—"},
+{n:"Bellagio Night Fountains → High Roller ($35-55)",d:"End the night watching Bellagio fountains (every 15 min after 8 PM, FREE). Optional: High Roller wheel — 30 min, 360° neon Strip views. Happy Half Hour pod ($55) includes open bar!",t:"1 hr",c:"Free-$55",g:"High Roller Las Vegas"}]}],
+food:[{m:"🍹 Brunch",p:"Fat Tuesday frozen drink + Crack Shack breakfast ($10-14)",c:"$8-14"},{m:"🌮 Lunch",p:"Nacho Daddy (Miracle Mile) or Proper Eats (Aria)",c:"$10-18"},{m:"🥩 Dinner",p:"In-N-Out ON Strip ($8) or Mon Ami Gabi patio facing Bellagio fountains!",c:"$8-30"}]},
+
+{date:"Jun 22 (Mon)",title:"Fremont, Casinos & Last Night",theme:"Old Vegas → Pool → Casino Crawl → Farewell Strip",budget:"$50-120",
+depart:"🚌 Leave hotel 9 AM → Deuce bus to Fremont (30 min)",
+cd:"Pool clothes PM. Evening: BEST outfit for last Vegas night!",
+zones:[
+{zone:"Downtown/Fremont",time:"9:00 AM–1:00 PM",icon:"🎲",bg:"#fff8e1",dir:"🚌 Deuce bus from any Strip stop to Fremont. Runs 24/7. $8 day pass. ~30 min north.",
+items:[
+{n:"Deuce bus → Fremont Street Experience",d:"Old Vegas! LED canopy over 5 blocks. Vintage neon. SlotZilla zipline ($20-45). Street performers.",t:"1 hr",c:"Free+$20-45 zipline",g:"Fremont Street Experience Las Vegas"},
+{n:"Mob Museum ($30)",d:"Inside former courthouse. Organized crime history. Interactive — hold a Tommy gun replica, sit in a courtroom!",t:"1.5 hrs",c:"$30",g:"The Mob Museum Las Vegas"},
+{n:"🎮 Downtown Grand ($1 Blackjack!)",d:"CHEAPEST table game in all of Vegas! Downtown Grand has $1 live blackjack tables. Yes, ONE DOLLAR per hand. Perfect for beginners to learn without risking real money. Also has cheap slots. This is the ultimate budget gambling spot!",t:"30 min",c:"$5-10 budget",g:"Downtown Grand Casino Las Vegas"}]},
+{zone:"Afternoon — Pool & Sphere",time:"1:30 PM–6:00 PM",icon:"🏊",bg:"#e0f7fa",items:[
+{n:"Pool → Sphere exterior → Caesars Forum Shops",d:"PH pool (free, cool off in 40°C!). Sphere LED exterior = mind-blowing photo. Caesars Forum Shops painted sky ceiling.",t:"3 hrs",c:"Free",g:"The Sphere Las Vegas"}]},
+{zone:"Last Vegas Night!",time:"7:00 PM–Late",icon:"🌙",bg:"#f3e5f5",items:[
+{n:"Welcome to Las Vegas Sign",d:"South end of Strip. Go at night — shorter line, lit up. Free photos, designated queue.",t:"20 min",c:"Free",g:"Welcome to Las Vegas Sign"},
+{n:"SECRET PIZZA at Cosmopolitan",d:"3rd floor. NO sign. Walk down hallway with vinyl records on wall, follow music. $6/slice. Best cheap eat on Strip!",t:"20 min",c:"$6",g:"Secret Pizza Cosmopolitan Las Vegas"},
+{n:"Last Strip walk + Bellagio fountain farewell",d:"Midnight Strip is magical. One last fountain show. Pack tonight — LA bus at 9 AM!",t:"1 hr",c:"Free"}]}],
+food:[{m:"☕ Breakfast",p:"Earl of Sandwich (PH) — Holiday Turkey $8",c:"$0-10"},{m:"🍔 Lunch",p:"Heart Attack Grill (Fremont, wild experience!) or Pizza Rock ($10-15)",c:"$12-20"},{m:"🍝 Dinner",p:"Pampas Brazilian unlimited meat ($45-55) or Secret Pizza ($6/slice)",c:"$6-55"}]}
+]},
+
+{id:"la",em:"🌴",nm:"Los Angeles",dt:"Jun 23–24",nt:"1 night",gr:["#558b2f","#8bc34a"],
+cl:{g:"22-28°C. Perfect. Beach+city mix. Relaxed California.",m:"Shorts, tees, sneakers for Hollywood. Board shorts for beach. Flip-flops. Sunglasses.",w:"Sundresses, swimsuit, beach coverup, comfy sandals, sun hat. Venice = boho vibes."},
+ig:["📸 Griffith Observatory — Hollywood Sign + LA skyline at sunset","📸 TCL Chinese Theatre — hand in celebrity handprints","📸 Santa Monica Pier — Ferris wheel + Pacific Ocean","📸 Venice Boardwalk — Muscle Beach + murals","📸 Venice Canals — mini Italy with palm trees","📸 Abbot Kinney — 'Coolest Block in America'","📸 Rodeo Drive — Beverly Hills storefronts"],
+fg:[
+{area:"Hollywood (Near Hostel)",icon:"⭐",note:"Hostel at 5920 Hollywood Blvd.",spots:[
+{n:"In-N-Out Burger",t:"Burgers",p:"$",d:"7009 Sunset. California icon. Secret menu!",m:"Double-Double Animal Style"},
+{n:"Roscoe's Chicken & Waffles",t:"Soul Food",p:"$$",d:"Fried chicken + waffles + syrup. Legendary.",m:"Obama Special — 3 wings + 1 waffle"}]},
+{area:"Venice & Santa Monica",icon:"🏖️",note:"Beach vibes.",spots:[
+{n:"The Win-Dow",t:"Burgers",p:"$",d:"Walk-up window. $4.25 classic burger!",m:"Classic burger — $4.25!"},
+{n:"Bay Cities Deli",t:"Italian Sub",p:"$",d:"Since 1925. 'The Godmother' = best sub in America.",m:"The Godmother with the works"}]},
+{area:"Downtown LA (Bus Departure)",icon:"🏙️",note:"Eat before SF bus!",spots:[
+{n:"Grand Central Market",t:"Food Hall",p:"$",d:"30+ vendors since 1917. THE DTLA spot.",m:"Eggslut + Tacos Tumbras ($4)"},
+{n:"Philippe's Original",t:"French Dip",p:"$",d:"Since 1908. Invented the French dip. 9¢ coffee!",m:"Beef French dip + 9¢ coffee"}]}],
+days:[
+{date:"Jun 23 (Tue)",title:"Hollywood & Griffith",theme:"Arrive 2:35 PM → Hollywood → Griffith Sunset",budget:"$30-60",
+depart:"🚌 Arrive LA 2:35 PM → Metro to Hollywood/Vine (20 min)",
+cd:"Casual for Hollywood. Sneakers (hills!). Light jacket for Griffith evening.",
+zones:[
+{zone:"Arrive & Hollywood",time:"2:35 PM–6:00 PM",icon:"⭐",bg:"#f1f8e9",dir:"🚇 Metro Red Line from Union Station to Hollywood/Vine. $1.75, 20 min. Walk to hostel.",
+items:[
+{n:"Bus → Banana Bungalow → Walk of Fame",d:"Metro Red Line $1.75. Check in. Walk of Fame, TCL Chinese Theatre, Dolby (Oscars). All FREE.",t:"3 hrs",c:"$1.75"}]},
+{zone:"Griffith Sunset",time:"6:30 PM–9:00 PM",icon:"🔭",bg:"#fff8e1",dir:"🚕 Uber from Hollywood Blvd to Griffith Observatory. $10-15, 15 min. No good transit option.",
+items:[
+{n:"Uber to Griffith ($10-15) → FREE observatory → Sunset",d:"THE LA view. Hollywood Sign up close. FREE. Sunset ~8 PM. Stay for city lights!",t:"2 hrs",c:"$10-15"}]},
+{zone:"Evening",time:"9:30 PM–11:30 PM",icon:"🌙",bg:"#ede7f6",items:[
+{n:"Sunset Strip + In-N-Out",d:"Rock history strip. In-N-Out 7009 Sunset — Double-Double Animal Style.",t:"1.5 hrs",c:"$8-10"}]}],
+food:[{m:"🌮 Lunch",p:"Leo's Tacos truck — $2 al pastor. Legendary.",c:"$2-8"},{m:"🍔 Dinner",p:"In-N-Out — 'Double-Double Animal Style, fries Animal Style'",c:"$8-10"},{m:"🍩 Snack",p:"Late-night taco truck (LA trucks get BETTER at midnight!)",c:"$3-5"}]},
+
+{date:"Jun 24 (Wed)",title:"Beach Day & Depart",theme:"Santa Monica → Venice → Beverly Hills → SF Bus 10:45 PM",budget:"$35-65",
+depart:"🚇 Leave hostel 8 AM → Metro to Santa Monica (~50 min)",
+cd:"BEACH DAY! Swimsuit, towel, sunscreen, flip-flops+sneakers. Change to travel clothes for bus. Layers.",
+zones:[
+{zone:"Santa Monica",time:"10:00 AM–1:00 PM",icon:"🎡",bg:"#e0f7fa",dir:"🚇 Metro Red Line to 7th St downtown, transfer Expo Line to Santa Monica. ~50 min, $1.75.",
+items:[
+{n:"Pier → Beach → 3rd St Promenade",d:"Ferris wheel, Route 66 sign. Dip feet in Pacific — Atlantic in NYC to Pacific here!",t:"2.5 hrs",c:"$1.75"}]},
+{zone:"Venice Beach",time:"1:00 PM–4:00 PM",icon:"🏖️",bg:"#f1f8e9",dir:"🚶 Walk/bike south on beachfront path from Santa Monica Pier. 1.5 mi, 30 min walk.",
+items:[
+{n:"Boardwalk → Muscle Beach → Canals → Abbot Kinney",d:"Famous boardwalk, Arnold's gym, hidden canals, 'Coolest Block.'",t:"2.5 hrs",c:"Free"}]},
+{zone:"Beverly Hills & Departure",time:"4:30 PM–10:45 PM",icon:"💎",bg:"#fff8e1",dir:"🚌 Bus 733 from Venice OR Uber $15-20. Then back for bags, Metro to Union Station for bus.",
+items:[
+{n:"Rodeo Dr → Bags → Grand Central Market dinner → Bus SF",d:"Luxury window-shopping. Collect bags. DTLA dinner. Bus 10:45 PM, arrives SF ~6:40 AM.",t:"5 hrs",c:"$8-15"}]}],
+food:[{m:"☕ Breakfast",p:"LA breakfast burrito from any corner spot ($5-8)",c:"$5-8"},{m:"🌮 Lunch",p:"Gjelina Take Away pizza ($6) or Venice fish tacos",c:"$5-12"},{m:"🥘 Dinner",p:"Grand Central Market — Eggslut ($12), Tacos Tumbras ($4)",c:"$4-15"}]}
+]},
+
+{id:"sf",em:"🌁",nm:"San Francisco",dt:"Jun 25–27",nt:"2 nights",gr:["#e65100","#ff9800"],
+cl:{g:"SF is NOT warm! 15-20°C. 'June Gloom' fog. LAYERS essential!",m:"Jeans/chinos (NOT shorts!), tee+hoodie+windbreaker, sneakers. One warm layer always in bag. Bridge = very windy.",w:"Layers! Jeans+tee+cardigan+jacket. Scarf for bridge. Comfy shoes (SF has HILLS). Sundress only midday when fog clears."},
+ig:["📸 Golden Gate Bridge — from Battery Spencer (Marin side)","📸 Baker Beach — Golden Gate Bridge from below with waves","📸 Painted Ladies (Alamo Square) — Victorian houses + skyline at sunset","📸 Lombard Street — zigzag flowers from the top","📸 Palace of Fine Arts — rotunda reflected in lagoon","📸 Ferry Building — clock tower from Embarcadero","📸 Crissy Field — bridge across the marsh/beach at golden hour","📸 Clarion Alley (Mission) — colorful murals","📸 Dolores Park — skyline with burrito in hand","📸 Cable Car — hanging off the side going uphill"],
+fg:[
+{area:"Ferry Building & Embarcadero",icon:"⛴️",note:"Waterfront food paradise!",spots:[
+{n:"Ferry Building Marketplace",t:"Food Hall",p:"$$",d:"Iconic clock tower. Artisan vendors: Cowgirl Creamery cheese, Hog Island Oysters, Acme Bread, Blue Bottle Coffee.",m:"Hog Island oysters + Cowgirl Creamery grilled cheese"},
+{n:"Blue Bottle Coffee",t:"Coffee",p:"$",d:"Started in SF! The original kiosk is inside Ferry Building.",m:"New Orleans iced coffee — the OG"}]},
+{area:"Fisherman's Wharf",icon:"🦀",note:"Touristy but real gems.",spots:[
+{n:"Boudin Bakery",t:"Sourdough",p:"$$",d:"Since 1849! Clam chowder in sourdough bowl = THE SF food.",m:"Clam chowder in bread bowl ($12-15)"},
+{n:"Ghirardelli",t:"Chocolate",p:"$$",d:"FREE chocolate sample! Sundaes $12-18 sharable.",m:"Free sample + optional sundae"}]},
+{area:"Chinatown & North Beach",icon:"🏮",note:"Oldest Chinatown in North America!",spots:[
+{n:"House of Nanking",t:"Chinese",p:"$$",d:"Let the waiter order FOR you. Trust them!",m:"Whatever they recommend"},
+{n:"Golden Gate Bakery",t:"Bakery",p:"$",d:"Egg tart $1.75. Randomly closed — if open you're lucky!",m:"Egg custard tart"},
+{n:"Tony's Pizza",t:"Pizza",p:"$$",d:"World champion. Worth the wait.",m:"Margherita"},
+{n:"Golden Boy",t:"Pizza",p:"$",d:"$4 squares. Cash only. Open late.",m:"Any square slice"},
+{n:"Cafe Trieste",t:"Coffee",p:"$",d:"Oldest espresso West Coast. Coppola wrote Godfather here.",m:"Espresso like you're in a movie"}]},
+{area:"Mission District",icon:"🌯",note:"BURRITO CAPITAL.",spots:[
+{n:"La Taqueria",t:"Burritos",p:"$",d:"Voted 'Best Burrito in America.' No rice.",m:"Super burrito carne asada"},
+{n:"El Farolito",t:"Burritos",p:"$",d:"Open till 3 AM. Bigger portions.",m:"Super burrito with everything"},
+{n:"Tartine Bakery",t:"Bakery",p:"$$",d:"Morning bun is world-famous.",m:"Morning bun (cardamom+orange)"},
+{n:"Bi-Rite Creamery",t:"Ice Cream",p:"$",d:"Salted caramel cult following.",m:"Salted caramel in Dolores Park"}]},
+{area:"🛍️ Shopping (SF + Milpitas)",icon:"🛍️",note:"Last US stop + Great Mall outlet trip!",spots:[
+{n:"Great Mall Milpitas",t:"Outlet Mall (200+ stores!)",p:"$-$$",d:"BART from Powell to Milpitas (~1hr, ~$7). 15-min walk from station. 200+ outlets: Coach, Kate Spade, Saks Off 5th, MK, UNIQLO, Nike, Ralph Lauren, Levi's. THE shopping destination.",m:"Coach, Kate Spade, Nike outlets — best deals"},
+{n:"Ross Dress for Less",t:"Discount Designer",p:"$",d:"Multiple SF locations. Bags 50-70% off.",m:"Designer bags section"},
+{n:"Target",t:"Everything",p:"$",d:"Board games: Codenames $15, Catan $30. Video games, electronics.",m:"Games + Switch games + US snacks"},
+{n:"GameStop",t:"Video Games",p:"$",d:"Used PS5/Xbox $15-30 (vs ₹2-4K). Funko Pops.",m:"Pre-owned section"},
+{n:"Bath & Body Works",t:"Gifts",p:"$",d:"Lotions, candles. Buy 3 get 3 free!",m:"Candle + lotion gift sets"}]}],
+days:[
+{date:"Jun 25 (Thu)",title:"Waterfront, Bridge & Beaches",theme:"Arrive 6:40 AM → Ferry Building → Bridge → Baker Beach → Wharf",budget:"$40-70",
+depart:"🚶 Leave hotel by 9:30 AM → Walk 15 min to Ferry Building (Embarcadero)",
+cd:"LAYERS! Bridge/beach = cold+windy. Jeans, tee, hoodie, windbreaker. Lighter layers PM if sun appears.",
+zones:[
+{zone:"Arrive & Ferry Building",time:"6:40 AM–10:30 AM",icon:"⛴️",bg:"#fff3e0",
+dir:"🚌 Bus arrives Salesforce Transit Center. Walk 10 min to SF Plaza Hotel (510 Bush St). Drop bags. Walk 12 min downhill to Ferry Building on Embarcadero.",
+items:[
+{n:"Bus → SF Plaza Hotel (510 Bush St) → Drop bags",d:"Check-in 3 PM, luggage storage. Buy Muni Visitor Passport ($13 incl cable cars) at Powell St Muni station.",t:"1 hr",c:"$13",g:"SF Plaza Hotel San Francisco"},
+{n:"Ferry Building Marketplace",d:"Walk 15 min to the waterfront. Iconic clock tower food hall! Artisan vendors: Hog Island Oysters, Cowgirl Creamery, Acme Bread, Blue Bottle Coffee (started here!). Browse, eat breakfast, soak in the bay views.",t:"1 hr",c:"Free browse",g:"Ferry Building Marketplace San Francisco"}]},
+{zone:"Golden Gate Bridge → Crissy Field → Baker Beach",time:"11:00 AM–2:30 PM",icon:"🌉",bg:"#e8f5e9",
+dir:"🚌 Muni bus 30 from Stockton/Bush (near hotel) to Golden Gate Bridge. ~35 min. OR bus 28 from Fort Mason. Get off at Golden Gate Bridge toll plaza.",
+items:[
+{n:"Walk the Golden Gate Bridge",d:"1.7-mile walk across. WINDY! Pedestrian path open sunrise-sunset. Walk to midpoint or all the way to Marin side for Battery Spencer viewpoint (THE photo of the bridge + SF skyline).",t:"45 min",c:"Free",g:"Golden Gate Bridge San Francisco"},
+{n:"Crissy Field Beach & Marsh",d:"Walk back on the east (bay) side path to Crissy Field. Beautiful beach with bridge views, restored marsh with birds. Flat walk, gorgeous. Great for photos with the bridge behind you.",t:"30 min",c:"Free",g:"Crissy Field San Francisco"},
+{n:"Baker Beach",d:"Continue west past the Presidio to Baker Beach. Stunning view of Golden Gate Bridge from BELOW — the bridge towers right over the beach. Sandy, dramatic, way less crowded than Fisherman's Wharf. One of SF's best-kept secrets.",t:"45 min",c:"Free",g:"Baker Beach San Francisco"},
+{n:"Palace of Fine Arts",d:"Walk 15 min east from Baker Beach. Stunning Roman rotunda reflected in a lagoon. Originally built for the 1915 World's Fair. FREE, gorgeous for photos.",t:"20 min",c:"Free",g:"Palace of Fine Arts San Francisco"}]},
+{zone:"Check-in → Fisherman's Wharf",time:"3:00 PM–6:00 PM",icon:"🦀",bg:"#e3f2fd",
+dir:"🚌 Bus 30 from Broderick/Bay (near Palace) to Union Square to check in. Then Cable Car from Powell St to Fisherman's Wharf. $8 or free with Visitor Passport.",
+items:[
+{n:"CHECK IN 3 PM → Refresh at hotel",d:"Head back to SF Plaza Hotel. Check in, shower, change. Rest 30 min.",t:"45 min",c:"Free",g:"SF Plaza Hotel San Francisco"},
+{n:"Cable Car → Fisherman's Wharf",d:"Iconic ride from Powell St! Hang off the side. Pier 39: sea lions (free, hilarious). Boudin: clam chowder sourdough bowl. Ghirardelli: free chocolate sample!",t:"2 hrs",c:"$8 cable car",g:"Fishermans Wharf San Francisco"}]},
+{zone:"Chinatown & North Beach",time:"6:30 PM–10:00 PM",icon:"🏮",bg:"#fff8e1",
+dir:"🚶 Walk south from Wharf through North Beach into Chinatown (~15-20 min downhill walk). All walkable between these neighborhoods.",
+items:[
+{n:"SF Chinatown (Dragon's Gate)",d:"Oldest Chinatown in North America (since 1848). Lantern-lit Grant Ave, herbal shops, temples. Dinner at House of Nanking (let the waiter order!).",t:"1 hr",c:"Free",g:"Chinatown Gate San Francisco"},
+{n:"North Beach — City Lights Bookstore & Cafes",d:"Beat Generation bookshop (free to browse!). Vesuvio Cafe (where Kerouac drank). Cafe Trieste (oldest espresso on West Coast). Coit Tower ($10 optional).",t:"1 hr",c:"Free-$10",g:"City Lights Bookstore San Francisco"}]}],
+food:[{m:"☕ Breakfast",p:"Ferry Building — Hog Island oysters or Blue Bottle coffee + Acme bread",c:"$6-18"},{m:"🦀 Lunch",p:"Boudin Bakery clam chowder in sourdough bowl ($12-15)",c:"$12-15"},{m:"🥟 Dinner",p:"House of Nanking (Chinatown) — let waiter order for you!",c:"$12-25"}]},
+
+{date:"Jun 26 (Fri)",title:"Milpitas Mall & Mission",theme:"SHOPPING at Great Mall → Mission Burritos → Painted Ladies",budget:"$30-60+shopping",
+depart:"🚶 Leave hotel by 8:30 AM → Walk 5 min to Powell St BART station",
+cd:"Comfortable for all-day walking+shopping. Wear sneakers. Carry a big bag or buy a duffel at the mall for your haul! Casual for Mission PM.",
+zones:[
+{zone:"Great Mall Milpitas — SHOPPING!",time:"8:30 AM–2:00 PM",icon:"🛍️",bg:"#fce4ec",
+dir:"🚇 BART from Powell St → Milpitas Station (~55 min, ~$7). Exit Milpitas station, walk 15 min south on Great Mall Parkway to the mall. OR take VTA bus 66 (2 stops). Mall opens 10 AM — arrive by 10!",
+items:[
+{n:"BART to Milpitas (Great Mall)",d:"Powell St BART → Milpitas station. ~55 min, ~$7. Walk 15 min or VTA bus to Great Mall. 200+ outlet stores! Coach, Kate Spade, Saks Off 5th, Michael Kors, UNIQLO, Nike, Adidas, Ralph Lauren, Levi's, Tommy Hilfiger, Sephora. This is the LARGEST indoor outlet in Northern California. Free parking. Open 10AM-8PM.",t:"4 hrs shopping",c:"~$7 BART",g:"Great Mall Milpitas"},
+{n:"💡 Great Mall Shopping Strategy",d:"Hit the big-ticket stores first: Coach outlet (bags 40-70% off), Kate Spade (50-60% off), Nike Factory (shoes 30-50% off), Saks Off 5th (designer deals). Then browse UNIQLO, H&M for basics. Sephora for cosmetics. Buy a cheap duffel bag here for your haul if you need one! Food court for quick lunch.",t:"—",c:"—"}]},
+{zone:"Mission District (Area-wise!)",time:"3:00 PM–6:00 PM",icon:"🌯",bg:"#fff3e0",
+dir:"🚇 BART from Milpitas → 16th St Mission station (~1 hr, ~$7). Exit at 16th & Mission. You're in the heart of the Mission!",
+items:[
+{n:"Clarion Alley Murals",d:"Between Mission St and Valencia St near 17th. Entire alley of political + artistic murals. Free outdoor gallery. Changes regularly.",t:"20 min",c:"Free",g:"Clarion Alley San Francisco"},
+{n:"Dolores Park",d:"Walk 5 min uphill. THE SF hangout park. Gorgeous skyline views. Buy a burrito and eat it here — the San Francisco move.",t:"30 min",c:"Free",g:"Dolores Park San Francisco"},
+{n:"La Taqueria burrito!",d:"2889 Mission St. 'Best Burrito in America.' No rice — just meat, beans, cheese, salsa. Super burrito with carne asada. This is the one.",t:"30 min",c:"$12-15",g:"La Taqueria San Francisco"},
+{n:"Valencia Street stroll",d:"Hipster main street. Bookshops, cafes, murals, vintage stores. Very walkable from Dolores Park.",t:"30 min",c:"Free",g:"Valencia Street San Francisco"}]},
+{zone:"Painted Ladies & Haight-Ashbury",time:"6:00 PM–8:30 PM",icon:"🌅",bg:"#f3e5f5",
+dir:"🚌 Muni bus 33 from 18th/Dolores (Mission) to Haight/Fillmore, walk 5 min to Alamo Square. OR Muni bus 49 to Van Ness, transfer to 21 to Alamo Square.",
+items:[
+{n:"Painted Ladies at Alamo Square (Sunset!)",d:"The iconic Victorian houses with skyline behind. June sunset ~8:30 PM — golden hour light is magical. From Full House TV show. Free!",t:"30 min",c:"Free",g:"Painted Ladies Alamo Square San Francisco"},
+{n:"Haight-Ashbury + Amoeba Music",d:"Walk 10 min from Alamo Square. Birthplace of 1960s hippie movement. Vintage shops, tie-dye. Amoeba Music: largest indie record store — used CDs $2-5, vinyl $5-15.",t:"1 hr",c:"Free",g:"Amoeba Music San Francisco"}]}],
+food:[{m:"☕ Breakfast",p:"Quick coffee at hotel or Powell St before BART — eat at Great Mall food court later",c:"$3-5"},{m:"🍔 Lunch",p:"Great Mall food court — Dave & Buster's, fast food, Asian options. $8-12",c:"$8-12"},{m:"🌯 Dinner",p:"La Taqueria — super burrito no rice carne asada. Eat in Dolores Park!",c:"$12-15"}]},
+
+{date:"Jun 27 (Sat)",title:"Park, Lombard & FLY HOME!",theme:"Golden Gate Park → Lombard → Last Shopping → SFO → DELHI!",budget:"$45-90+shopping",
+depart:"🚶 Leave hotel by 8:15 AM → Muni bus 5 from Geary/Powell to Golden Gate Park (~25 min)",
+cd:"Comfy for park AM. Change to TRAVEL CLOTHES for flight. Wear heaviest items on plane to save bag weight!",
+zones:[
+{zone:"Golden Gate Park",time:"8:30 AM–11:30 AM",icon:"🌳",bg:"#e8f5e9",
+dir:"🚌 Muni bus 5 from Fulton/Powell (near hotel) to GG Park. Get off at Fulton/8th Ave. Walk into park. Japanese Tea Garden is FREE before 10 AM!",
+items:[
+{n:"Japanese Tea Garden (FREE before 10 AM!)",d:"Oldest public Japanese garden in US. Pagodas, koi ponds, zen gardens. $15 after 10 AM, FREE before 10 AM!",t:"30 min",c:"Free before 10!",g:"Japanese Tea Garden San Francisco"},
+{n:"de Young Museum (FREE tower!)",d:"Even without museum entry ($15), the Hamon Observation Tower has FREE 360° panoramic views of SF! Go up for photos.",t:"20 min",c:"Free tower",g:"de Young Museum San Francisco"},
+{n:"Stow Lake & Strawberry Hill",d:"Rent a pedal boat ($28/hr) or walk around this beautiful lake with a waterfall on the island. Peaceful, green, very SF.",t:"30 min",c:"Free walk",g:"Stow Lake San Francisco"}]},
+{zone:"Lombard Street → Union Square Shopping",time:"12:00 PM–4:00 PM",icon:"📸",bg:"#e3f2fd",
+dir:"🚌 Muni bus 5 back to downtown. Transfer to Cable Car Powell-Hyde line to Lombard St. Walk downhill to shop.",
+items:[
+{n:"Lombard Street",d:"'Crookedest street in the world.' Walk down the famous zigzag between Hyde and Leavenworth. Flowers on each side. Free!",t:"15 min",c:"Free",g:"Lombard Street San Francisco"},
+{n:"Last Cable Car ride!",d:"One final ride — the last manually operated cable car system in the world. $8 or free with Visitor Passport. Hang off the side!",t:"20 min",c:"$8",g:"Powell Hyde Cable Car San Francisco"},
+{n:"Union Square — LAST SHOPPING RUN!",d:"Ross Dress for Less: designer bags. Target (Metreon, 4th St): board games, electronics. Bath & Body Works: gift sets. Buy cheap duffel at Ross ($8-15) for haul!",t:"2.5 hrs",c:"Varies!",g:"Union Square San Francisco"}]},
+{zone:"FLY HOME! ✈️🇮🇳",time:"5:30 PM–10:30 PM",icon:"✈️",bg:"#fff3e0",
+dir:"🚇 BART from Powell St station → SFO International Terminal. ~30 min, $10.20. Trains every 15 min. Follow signs to International Terminal.",
+items:[
+{n:"Farewell dinner near hotel",d:"Quick dinner at any Union Square restaurant. Golden Boy Pizza ($4 slices, North Beach) if time. Pack final items. Keep receipts for customs!",t:"1 hr",c:"$10-20",g:"Golden Boy Pizza San Francisco"},
+{n:"BART to SFO Airport ($10.20, 30 min)",d:"Powell St BART → SFO. Arrive by 7:30 PM for 10:30 PM flight (3 hrs early for international). Duty-free last stop — chocolates, liquor, perfume.",t:"30 min",c:"$10.20",g:"San Francisco International Airport"},
+{n:"✈️ 10:30 PM — FLIGHT TO DELHI! 🇮🇳",d:"NYC→Montreal→Toronto→Vegas→LA→SF→DELHI. Coast to coast to HOME. 22 days, 7 cities. Sleep well on the plane — you earned it!",t:"—",c:"—"}]}],
+food:[{m:"☕ Breakfast",p:"Tartine morning bun (Mission) or hotel area cafe before park",c:"$5-10"},{m:"🌯 Lunch",p:"Quick bite between shopping — Bi-Rite salted caramel or Saigon Sandwich ($4.50 banh mi!)",c:"$4-15"},{m:"🍕 Farewell",p:"Golden Boy ($4 slices) or Sotto Mare (Michelin seafood clam chowder)",c:"$4-25"}]}
+]}
+];
+let S={ci:0,di:0,tab:'itin',exp:{},dir:false};
+const $=id=>document.getElementById(id);
+function pc(c){return`background:linear-gradient(135deg,${c[0]},${c[1]})`}
+function render(){
+const c=C[S.ci],d=c.days[S.di]||c.days[0];
+let h=`
+<div class="hero animate">
+ <div class="eyebrow">June 5–27, 2026</div>
+ <h1>Your Trip Planner</h1>
+ <div class="subtitle">8 Cities · 23 Days · India → Abu Dhabi → Coast to Coast USA/Canada → India</div>
+ <div class="route"><span>🕌 AUH</span>→<span>🗽 NYC</span>→<span>🍁 MTL</span>→<span>🏙️ TOR</span>→<span>🎰 LV</span>→<span>🌴 LA</span>→<span>🌁 SF</span>→<span>✈️ DEL</span></div>
+ <div class="offline-pill">Works 100% Offline — Save to Phone</div>
+</div>`;
+
+// City pills
+h+='<div class="cities">';
+C.forEach((ct,i)=>{
+ const act=i===S.ci;
+ h+=`<div class="city-pill ${act?'active':''}" onclick="sc(${i})" style="${act?pc(ct.gr)+';border-color:transparent':''}">
+  <span class="em">${ct.em}</span>
+  <div><div class="nm">${ct.nm}</div><div class="dt">${ct.dt}</div></div>
+ </div>`;
+});
+h+='</div>';
+
+// Tabs with counts
+const fgC=c.fg?c.fg.length:0;
+const igC=c.ig?c.ig.length:0;
+h+=`<div class="tabs">
+ <div class="tab ${S.tab==='itin'?'active':''}" onclick="st('itin')">📋 Days (${c.days.length})</div>
+ <div class="tab ${S.tab==='food'?'active':''}" onclick="st('food')">🍽️ Eat (${fgC})</div>
+ <div class="tab ${S.tab==='cloth'?'active':''}" onclick="st('cloth')">👔 Outfit</div>
+ <div class="tab ${S.tab==='photo'?'active':''}" onclick="st('photo')">📸 Photo (${igC})</div>
+</div>`;
+
+// City context banner for non-itinerary tabs
+if(S.tab!=='itin'){
+ h+=`<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;margin-bottom:10px;border-radius:var(--radius-sm);${pc(c.gr)};color:#fff">
+  <span style="font-size:22px">${c.em}</span>
+  <div><div style="font-size:14px;font-weight:700">${c.nm}</div><div style="font-size:11px;opacity:.8">${c.dt} · ${c.nt}</div></div>
+ </div>`;
+}
+
+if(S.tab==='cloth'){
+ h+=`<div class="card animate"><h3 style="font-family:'Playfair Display',serif">👔 What to Wear in ${c.nm}</h3>
+ <p style="font-size:12px;color:var(--text2);margin:8px 0">🌡️ ${c.cl.g}</p>
+ <div class="cloth-card" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-color:#90caf9"><h4 style="color:#1565c0">👨 Men</h4><p style="color:#0d47a1">${c.cl.m}</p></div>
+ <div class="cloth-card"><h4>👩 Women</h4><p>${c.cl.w}</p></div></div>`;
+ h+='<div class="card animate d1"><h4 style="font-size:14px;margin-bottom:10px">📅 Day-by-Day Outfit Guide</h4>';
+ c.days.forEach(dy=>{if(dy.cd)h+=`<div style="margin-top:8px;padding:10px;background:var(--surface2);border-radius:var(--radius-sm);border-left:3px solid ${c.gr[0]}"><div style="font-size:12px;font-weight:700;color:${c.gr[0]}">${dy.date} — ${dy.title}</div><div style="font-size:11px;color:var(--text2);margin-top:4px;line-height:1.6">${dy.cd}</div></div>`;});
+ h+='</div>';
+}
+else if(S.tab==='photo'){
+ h+=`<div class="card animate"><h3 style="font-family:'Playfair Display',serif">📸 Instagram Spots — ${c.nm}</h3>
+ <p style="font-size:12px;color:var(--text2);margin:6px 0 12px">Save these locations. Check off as you go!</p>`;
+ c.ig.forEach((s,i)=>{h+=`<div class="insta-card animate d${Math.min(i,4)}" style="animation-delay:${i*.04}s"><div class="spot">${s}</div></div>`;});
+ h+='</div>';
+}
+else if(S.tab==='food'){
+ if(c.fg&&c.fg.length){
+  h+=`<div class="card animate" style="border-left:3px solid ${c.gr[0]}"><h3 style="font-family:'Playfair Display',serif">🍽️ ${c.nm} — Eat by Neighborhood</h3>
+  <p style="font-size:12px;color:var(--text2);margin-top:4px">Browse by area. Pick what's nearby!</p>
+  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+   <span class="pill pill-free">$ Budget</span><span class="pill pill-paid">$$ Mid</span><span class="pill" style="background:#ffebee;color:#c62828">$$$ Splurge</span>
+  </div></div>`;
+  c.fg.forEach((area,ai)=>{
+   const k=c.id+'_'+ai,exp=S.exp[k],spots=exp?area.spots:area.spots.slice(0,3);
+   h+=`<div class="fg-area animate d${Math.min(ai,3)}">
+    <div class="fg-head"><span class="em">${area.icon}</span><span class="nm">${area.area}</span></div>
+    <div class="fg-note">${area.note}</div>`;
+   spots.forEach(s=>{
+    const isB=s.p==='$',isS=s.p==='$$$';
+    const pillCls=isB?'pill-free':isS?'pill-paid':'pill-paid';
+    h+=`<div class="fg-spot">
+     <div class="fg-spot-head"><span class="fg-spot-name">${s.n}</span>
+     <div class="fg-spot-pills"><span class="pill pill-time">${s.t}</span><span class="pill ${pillCls}">${s.p}</span></div></div>
+     <div class="fg-spot-desc">${s.d}</div>
+     <div class="fg-spot-must">🎯 ${s.m}</div></div>`;
+   });
+   if(area.spots.length>3)h+=`<button class="show-btn" onclick="te('${k}')">${exp?'Show Less ▲':'Show All '+area.spots.length+' ▼'}</button>`;
+   h+='</div>';
+  });
+ }
+}
+else{
+ // Itinerary
+ h+='<div class="days">';
+ c.days.forEach((dy,i)=>{
+  h+=`<div class="day-chip ${i===S.di?'active':''}" onclick="sd(${i})" style="${i===S.di?pc(c.gr):''}">
+   <div class="d-date">${dy.date.split(' ').slice(0,2).join(' ')}</div>
+   <div class="d-title">${dy.title.length>22?dy.title.slice(0,22)+'…':dy.title}</div></div>`;
+ });
+ h+='</div>';
+
+ // Day header
+ h+=`<div class="card animate" style="border-left:3px solid ${c.gr[0]}">
+  <div style="font-size:11px;font-weight:700;color:${c.gr[0]};text-transform:uppercase;letter-spacing:1px">${d.date}</div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:20px;margin-top:2px">${d.title}</h2>
+  <div style="font-size:12px;color:var(--text2);font-style:italic;margin-top:2px">${d.theme}</div>
+  ${d.budget?`<div class="pill pill-paid" style="margin-top:8px;font-size:11px">💰 ${d.budget}</div>`:''}
+  ${d.depart?`<div class="depart-pill">🚶 ${d.depart}</div>`:''}
+ </div>`;
+
+ // Transit toggle
+ h+=`<div class="dir-toggle ${S.dir?'on':''}" onclick="td()">
+  <span>${S.dir?'🟢':'⚪'}</span>
+  <span>${S.dir?'Transit Directions ON — showing how to reach each area':'Tap to show transit directions between areas'}</span>
+ </div>`;
+
+ // Clothing for day
+ if(d.cd)h+=`<div class="cloth-card animate d1" style="margin-bottom:12px"><h4 style="color:#6a1b9a;font-size:12px">👔👗 Today's Outfit</h4><p style="color:#4a148c">${d.cd}</p></div>`;
+
+ // Zones
+ d.zones.forEach((z,zi)=>{
+  h+=`<div class="zone animate d${Math.min(zi+1,4)}">
+   <div class="zone-head">
+    <div class="zone-icon" style="background:${z.bg||'var(--surface2)'}">${z.icon}</div>
+    <div><div class="zone-name">${z.zone}</div><div class="zone-time" style="color:${c.gr[0]}">${z.time}</div></div>
+   </div>`;
+  if(S.dir && z.dir) h+=`<div class="dir-box">🚇 ${z.dir}</div>`;
+  h+=`<div class="items">`;
+  z.items.forEach(item=>{
+   const free=(item.c||'').toLowerCase().includes('free');
+   // Smart map link: use g field if present, otherwise extract place name (skip step/emoji prefixed items)
+   let mapUrl='';
+   if(item.g){mapUrl=`https://maps.google.com/?q=${encodeURIComponent(item.g)}`}
+   else{const cl=item.n.replace(/[^\w\s&''.-]/g,'').replace(/^(STEP \d|OPTION|YOUR|BEFORE|WHY|ALTERNATIVE|Total|DROP|FRIDAY|DRESS|Store|Light|Even).*/i,'').trim();
+   if(cl.length>4&&!/^(Pack|Head|Return|Check|Last|Quick|Buy|Early|Arrive|Wake|Use|Taxi|Leave|Freshen|BART|Metro|Uber|Deuce|Transit|FREE|PLAY|Budget|Casino|Tips|How|SET|Sign|Put|Never|Grab|Hit|Eat|Rest|Shower|Sleep|Stock|Cancel|Skip)/.test(cl)){mapUrl=`https://maps.google.com/?q=${encodeURIComponent(cl+' '+c.nm)}`}}
+   h+=`<div class="item">
+    <div class="item-name">${item.n}${mapUrl?` <a href="${mapUrl}" target="_blank" class="map-link">📍Map</a>`:''}</div>
+    <div class="item-meta">
+     ${item.t&&item.t!=='—'?`<span class="pill pill-time">⏱ ${item.t}</span>`:''}
+     ${item.c&&item.c!=='—'?`<span class="pill ${free?'pill-free':'pill-paid'}">${item.c}</span>`:''}
+    </div>
+    <div class="item-desc">${item.d}</div></div>`;
+  });
+  h+='</div></div>';
+ });
+
+ // Food
+ if(d.food&&d.food.length){
+  h+='<div class="food-card animate d3"><h4>🍽️ Where to Eat</h4>';
+  d.food.forEach(f=>{h+=`<div class="food-row"><div><span class="food-meal">${f.m}</span><div class="food-place">${f.p}</div></div><span class="food-cost" style="color:${c.gr[0]}">${f.c}</span></div>`;});
+  h+='</div>';
+ }
+}
+
+h+=`<div class="footer">🕌→🗽→🍁→🏙️→🎰→🌴→🌁→✈️🇮🇳<br>Made with ♥ for your epic adventure</div>`;
+$('app').innerHTML=h;
+setTimeout(()=>{const el=document.querySelector('.city-pill.active');if(el)el.scrollIntoView({behavior:'instant',inline:'center',block:'nearest'});const dl=document.querySelector('.day-chip.active');if(dl)dl.scrollIntoView({behavior:'instant',inline:'center',block:'nearest'})},10);
+}
+
+function sc(i){S.ci=i;S.di=0;S.exp={};S.dir=false;render();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const el=document.querySelector('.city-pill.active');if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},50)}
+function sd(i){S.di=i;render();setTimeout(()=>{const el=document.querySelector('.day-chip.active');if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},50)}
+function st(t){S.tab=t;render();window.scrollTo(0,200)}
+function te(k){S.exp[k]=!S.exp[k];render()}
+function td(){S.dir=!S.dir;render()}
+render();
+</script>
+</body>
+</html>
